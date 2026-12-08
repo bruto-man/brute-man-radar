@@ -1,0 +1,133 @@
+{
+  "ferramentas": [
+    {
+      "nome": "Google AI Studio",
+      "url": "https://aistudio.google.com",
+      "capa": "",
+      "desc": "Prototipagem rápida, engenharia de prompts e testes diretos com modelos Gemini.",
+      "cat": "IA & Agentes",
+      "tipo": "Grátis",
+      "fonte": "Google",
+      "nota": 5,
+      "ver": "Gemini",
+      "acessos": 12,
+      "destaque": true,
+      "data": "2026-12-07T02:00:00.000Z"
+    },
+    {
+      "nome": "Claude AI",
+      "url": "https://claude.ai",
+      "capa": "",
+      "desc": "Agente avançado para geração de código, arquitetura web e artefatos interativos.",
+      "cat": "Código & Dev",
+      "tipo": "Freemium",
+      "fonte": "Anthropic",
+      "nota": 5,
+      "ver": "Sonnet/Opus",
+      "acessos": 9,
+      "destaque": false,
+      "data": "2026-12-07T01:40:00.000Z"
+    },
+    {
+      "nome": "SeaArt AI",
+      "url": "https://www.seaart.ai",
+      "capa": "",
+      "desc": "Plataforma de geração de imagens, personagens e cenários cinematográficos com IA.",
+      "cat": "Arte & Vídeo",
+      "tipo": "Freemium",
+      "fonte": "SeaArt",
+      "nota": 5,
+      "ver": "Arte IA",
+      "acessos": 8,
+      "destaque": false,
+      "data": "2026-12-07T01:20:00.000Z"
+    },
+    {
+      "nome": "ComfyUI",
+      "url": "https://github.com/comfyanonymous/ComfyUI",
+      "capa": "",
+      "desc": "Interface modular baseada em nós para fluxos avançados de difusão de imagem e vídeo.",
+      "cat": "Arte & Vídeo",
+      "tipo": "Open Source",
+      "fonte": "GitHub",
+      "nota": 5,
+      "ver": "Local/GPU",
+      "acessos": 7,
+      "destaque": false,
+      "data": "2026-12-07T01:00:00.000Z"
+    },
+    {
+      "nome": "ElevenLabs",
+      "url": "https://elevenlabs.io",
+      "capa": "",
+      "desc": "Síntese de voz realista, clonagem vocal e narração multilíngue por API.",
+      "cat": "Vídeo & Áudio",
+      "tipo": "Freemium",
+      "fonte": "ElevenLabs",
+      "nota": 5,
+      "ver": "Voz IA",
+      "acessos": 6,
+      "destaque": false,
+      "data": "2026-12-06T23:00:00.000Z"
+    },
+    {
+      "nome": "Google Developer Portal",
+      "url": "https://developers.google.com",
+      "capa": "",
+      "desc": "Documentação oficial, APIs, SDKs e ferramentas para desenvolvedores.",
+      "cat": "Código & Dev",
+      "tipo": "Grátis",
+      "fonte": "Google Dev",
+      "nota": 4,
+      "ver": "Docs",
+      "acessos": 5,
+      "destaque": false,
+      "data": "2026-12-06T22:00:00.000Z"
+    },
+    {
+      "nome": "BRUTE_MAN TV // SMARTBOX",
+      "url": "https://bruto-man.github.io/brute_man_tv/",
+      "capa": "",
+      "desc": "Estudo de caso: central de entretenimento raiz e grade de canais 24/7.",
+      "cat": "Meus Projetos",
+      "tipo": "Meu Sistema",
+      "fonte": "@bruto_man",
+      "nota": 5,
+      "ver": "Caso #01",
+      "acessos": 10,
+      "destaque": false,
+      "data": "2026-12-06T21:00:00.000Z"
+    },
+    {
+      "nome": "HB STUDIO // PALCO",
+      "url": "https://bruto-man.github.io/",
+      "capa": "",
+      "desc": "Estudo de caso: estúdio de criação 16:9, narração IA e feed social.",
+      "cat": "Meus Projetos",
+      "tipo": "Meu Sistema",
+      "fonte": "@bruto_man",
+      "nota": 5,
+      "ver": "Caso #02",
+      "acessos": 8,
+      "destaque": false,
+      "data": "2026-12-06T20:00:00.000Z"
+    }
+  ],
+  "prompts": [
+    {
+      "titulo": "Cena Cyberpunk Noir 9:16",
+      "cat": "Imagem",
+      "texto": "Cinematic cyberpunk noir scene at night, rain reflections on dark asphalt, neon cyan (#00e5ff) and amber (#ff6a00) rim lighting, ultra-detailed holographic HUD elements, anamorphic lens flare, 8k resolution --ar 9:16"
+    },
+    {
+      "titulo": "Arquitetura Single-File Leve",
+      "cat": "Código",
+      "texto": "Crie uma aplicação web em arquivo único HTML5/CSS/JS puro, sem frameworks pesados e sem Base64, usando variáveis CSS, localStorage com fallback try/catch e exportação em JSON compacto."
+    },
+    {
+      "titulo": "Roteiro Curto Impacto 10s",
+      "cat": "Vídeo",
+      "texto": "Gancho visual nos primeiros 2 segundos com corte seco, narração direta em português do Brasil sem enrolação, trilha synthwave grave e chamada final objetiva."
+    }
+  ]
+}
