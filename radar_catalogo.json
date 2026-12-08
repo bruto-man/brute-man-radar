@@ -1,7 +1,7 @@
 {
   "ferramentas": [
     {
-      "nome": "BRUTE_MAN // SMARTBOX TV© - OWNER: RODRIGO_OZ",
+      "nome": "BRUTE_MAN  tv - SEMPRE O MELHOR CONTEÚDO",
       "url": "https://bruto-man.github.io/brute_man_tv",
       "midias": [
         {
@@ -11,17 +11,13 @@
         {
           "src": "https://drive.google.com/open?id=18W-f0IGTRR2-0IfJssIwQOcBHg8h6c6J&usp=drive_fs",
           "tipo": "image"
-        },
-        {
-          "src": "https://drive.google.com/file/d/1iJ8YNz6mtJRyPbJSUhdDHawA-sSuUOHX/view?usp=drive_link",
-          "tipo": "video"
         }
       ],
-      "desc": "TELÃO BRUTO E RAIZ - O MELHOR CONTUDO ONLINE",
+      "desc": "TELÃO BRUTO E RAIZ",
       "cat": "Vídeo & Áudio",
       "tipo": "Grátis",
       "fonte": "brute_man_tv - dhigoos@gmail.com",
-      "ver": "",
+      "ver": "Sonnet/Opus",
       "nota": 5,
       "destaque": true,
       "acessos": 1,
@@ -43,19 +39,20 @@
       "acessos": 2,
       "data": "2026-12-08T01:12:10.674Z",
       "midias": [],
-      "likes": 1,
+      "likes": 0,
       "dislikes": 0
     },
     {
       "nome": "Google AI Studio",
       "url": "https://aistudio.google.com",
+      "capa": "",
       "desc": "Prototipagem rápida, engenharia de prompts e testes diretos com modelos Gemini.",
       "cat": "IA & Agentes",
       "tipo": "Grátis",
       "fonte": "Google",
       "nota": 5,
       "ver": "Gemini",
-      "acessos": 13,
+      "acessos": 12,
       "destaque": false,
       "data": "2026-12-07T02:00:00.000Z",
       "midias": [],
@@ -65,6 +62,7 @@
     {
       "nome": "Claude AI",
       "url": "https://claude.ai",
+      "capa": "",
       "desc": "Agente avançado para geração de código, arquitetura web e artefatos interativos.",
       "cat": "Código & Dev",
       "tipo": "Freemium",
@@ -81,6 +79,7 @@
     {
       "nome": "SeaArt AI",
       "url": "https://www.seaart.ai",
+      "capa": "",
       "desc": "Plataforma de geração de imagens, personagens e cenários cinematográficos com IA.",
       "cat": "Arte & Vídeo",
       "tipo": "Freemium",
@@ -91,12 +90,13 @@
       "destaque": false,
       "data": "2026-12-07T01:20:00.000Z",
       "midias": [],
-      "likes": 5,
-      "dislikes": 1
+      "likes": 0,
+      "dislikes": 0
     },
     {
       "nome": "ComfyUI",
       "url": "https://github.com/comfyanonymous/ComfyUI",
+      "capa": "",
       "desc": "Interface modular baseada em nós para fluxos avançados de difusão de imagem e vídeo.",
       "cat": "Arte & Vídeo",
       "tipo": "Open Source",
@@ -113,6 +113,7 @@
     {
       "nome": "ElevenLabs",
       "url": "https://elevenlabs.io",
+      "capa": "",
       "desc": "Síntese de voz realista, clonagem vocal e narração multilíngue por API.",
       "cat": "Vídeo & Áudio",
       "tipo": "Freemium",
@@ -129,6 +130,7 @@
     {
       "nome": "Google Developer Portal",
       "url": "https://developers.google.com",
+      "capa": "",
       "desc": "Documentação oficial, APIs, SDKs e ferramentas para desenvolvedores.",
       "cat": "Código & Dev",
       "tipo": "Grátis",
@@ -145,12 +147,13 @@
     {
       "nome": "BRUTE_MAN TV // SMARTBOX",
       "url": "https://bruto-man.github.io/brute_man_tv/",
-      "desc": "Projeto externo: central de entretenimento raiz e grade de canais 24/7.",
+      "capa": "",
+      "desc": "Estudo de caso: central de entretenimento raiz e grade de canais 24/7.",
       "cat": "Meus Projetos",
       "tipo": "Meu Sistema",
       "fonte": "@bruto_man",
       "nota": 5,
-      "ver": "GitHub",
+      "ver": "Caso #01",
       "acessos": 10,
       "destaque": false,
       "data": "2026-12-06T21:00:00.000Z",
@@ -161,12 +164,13 @@
     {
       "nome": "HB STUDIO // PALCO",
       "url": "https://bruto-man.github.io/",
-      "desc": "Projeto externo: estúdio de criação 16:9 e feed social.",
+      "capa": "",
+      "desc": "Estudo de caso: estúdio de criação 16:9, narração IA e feed social.",
       "cat": "Meus Projetos",
       "tipo": "Meu Sistema",
       "fonte": "@bruto_man",
       "nota": 5,
-      "ver": "GitHub",
+      "ver": "Caso #02",
       "acessos": 8,
       "destaque": false,
       "data": "2026-12-06T20:00:00.000Z",
