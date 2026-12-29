@@ -1,0 +1,1717 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#020408">
+<title>BRUTE_MAN // ADMIN CMS v2.1</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Orbitron:wght@600;700;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #020408;
+    --surface: #060b14;
+    --surface-2: #0a1220;
+    --surface-3: #0f1b2f;
+    --line: rgba(0, 229, 255, 0.16);
+    --line-strong: rgba(0, 229, 255, 0.36);
+    --line-accent: rgba(255, 106, 0, 0.55);
+    --accent: #ff6a00;
+    --accent-soft: rgba(255, 106, 0, 0.14);
+    --info: #00e5ff;
+    --info-soft: rgba(0, 229, 255, 0.11);
+    --live: #00ff88;
+    --live-soft: rgba(0, 255, 136, 0.11);
+    --warn: #fbbf24;
+    --warn-soft: rgba(251, 191, 36, 0.12);
+    --danger: #ff4d6d;
+    --danger-soft: rgba(255, 77, 109, 0.13);
+    --text: #edf2f7;
+    --muted: #8296b2;
+    --dim: #536680;
+    --font-ui: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    --font-hud: 'Orbitron', sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, Consolas, monospace;
+    --radius: 10px;
+    --radius-lg: 14px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { background: var(--bg); }
+  body {
+    min-height: 100vh;
+    background-color: var(--bg);
+    background-image:
+      radial-gradient(circle at 10% 0%, rgba(255, 106, 0, 0.05) 0%, transparent 35%),
+      radial-gradient(circle at 90% 0%, rgba(0, 229, 255, 0.05) 0%, transparent 38%),
+      linear-gradient(rgba(0, 229, 255, 0.016) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0, 229, 255, 0.016) 1px, transparent 1px);
+    background-size: 100% 100%, 100% 100%, 32px 32px, 32px 32px;
+    color: var(--text);
+    font-family: var(--font-ui);
+    line-height: 1.45;
+    overflow-x: hidden;
+  }
+  button, input, select, textarea { font-family: inherit; }
+  button { cursor: pointer; }
+  [hidden] { display: none !important; }
+
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: #03060c; }
+  ::-webkit-scrollbar-thumb { background: rgba(0, 229, 255, 0.28); border-radius: 99px; }
+
+  /* PIN LOCK */
+  .pin-lock {
+    position: fixed; inset: 0; z-index: 9999;
+    background: rgba(2, 4, 8, 0.96);
+    display: flex; align-items: center; justify-content: center; padding: 16px;
+  }
+  .pin-box {
+    width: 100%; max-width: 370px; padding: 26px 24px;
+    background: var(--surface); border: 1px solid var(--line-accent);
+    border-radius: var(--radius-lg); text-align: center;
+    box-shadow: 0 0 40px rgba(255, 106, 0, 0.16);
+  }
+  .pin-box h2 { font-family: var(--font-hud); font-size: 0.96rem; color: var(--accent); margin: 8px 0 4px; letter-spacing: 0.06em; }
+  .pin-box p { font-family: var(--font-mono); font-size: 0.72rem; color: var(--muted); margin-bottom: 14px; }
+  .pin-input {
+    width: 100%; height: 46px; text-align: center; letter-spacing: 8px;
+    font-family: var(--font-mono); font-size: 1.15rem; font-weight: 700;
+    background: var(--bg); border: 1px solid var(--line-accent); border-radius: 9px;
+    color: var(--info); outline: none; margin-bottom: 12px;
+  }
+
+  /* TOPBAR */
+  .topbar {
+    position: sticky; top: 0; z-index: 60; height: 58px;
+    background: rgba(4, 7, 13, 0.97); border-bottom: 1px solid var(--line);
+    padding: 0 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .brand-sigla {
+    width: 34px; height: 34px; border-radius: 8px; background: var(--accent);
+    color: #04070d; font-family: var(--font-hud); font-weight: 900; font-size: 0.86rem;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .brand-txt { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .brand-txt strong { font-family: var(--font-hud); font-size: 0.88rem; letter-spacing: 0.06em; color: var(--text); }
+  .brand-txt span { font-family: var(--font-mono); font-size: 0.68rem; color: var(--accent); font-weight: 700; margin-left: 6px; }
+  .top-actions { display: flex; align-items: center; gap: 7px; flex-wrap: nowrap; }
+
+  .btn {
+    height: 34px; padding: 0 12px; border-radius: 8px;
+    background: var(--surface-2); border: 1px solid var(--line); color: var(--text);
+    font-family: var(--font-mono); font-size: 0.7rem; font-weight: 700;
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    white-space: nowrap; transition: 0.14s;
+  }
+  .btn:hover { border-color: var(--info); color: var(--info); }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #04070d; font-weight: 800; }
+  .btn.primary:hover { filter: brightness(1.12); color: #04070d; }
+  .btn.live { background: var(--live-soft); border-color: rgba(0, 255, 136, 0.45); color: var(--live); }
+  .btn.live:hover { background: var(--live); color: #020408; }
+  .btn.warn { background: var(--warn-soft); border-color: rgba(251, 191, 36, 0.45); color: var(--warn); }
+  .btn.danger { background: var(--danger-soft); border-color: rgba(255, 77, 109, 0.4); color: var(--danger); }
+  .btn.danger:hover { background: var(--danger); color: #fff; }
+  .btn.sm { height: 28px; padding: 0 8px; font-size: 0.66rem; border-radius: 6px; }
+
+  .status-pill {
+    font-family: var(--font-mono); font-size: 0.66rem; font-weight: 700;
+    padding: 4px 10px; border-radius: 999px; white-space: nowrap;
+    background: var(--live-soft); border: 1px solid rgba(0, 255, 136, 0.28); color: var(--live);
+  }
+  .sim-banner {
+    background: var(--warn-soft); border-bottom: 1px solid rgba(251, 191, 36, 0.4);
+    color: var(--warn); font-family: var(--font-mono); font-size: 0.72rem; font-weight: 700;
+    padding: 7px 16px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  }
+
+  /* LAYOUT */
+  .shell { display: flex; min-height: calc(100vh - 58px); }
+  .tabs-rail {
+    width: 230px; flex-shrink: 0; background: rgba(5, 9, 16, 0.96);
+    border-right: 1px solid var(--line); padding: 12px 10px;
+    display: flex; flex-direction: column; gap: 4px;
+  }
+  .tab-btn {
+    width: 100%; height: 42px; padding: 0 12px; border-radius: 9px;
+    background: transparent; border: 1px solid transparent; color: var(--muted);
+    font-size: 0.82rem; font-weight: 600; display: flex; align-items: center;
+    justify-content: space-between; gap: 8px; text-align: left; transition: 0.14s;
+  }
+  .tab-btn:hover { background: var(--surface-2); color: var(--text); }
+  .tab-btn.active {
+    background: var(--accent-soft); border-color: rgba(255, 106, 0, 0.45);
+    color: var(--accent);
+  }
+  .tab-cnt {
+    font-family: var(--font-mono); font-size: 0.64rem; font-weight: 700;
+    background: rgba(255, 255, 255, 0.06); color: var(--dim); padding: 1px 6px; border-radius: 5px;
+  }
+  .tab-btn.active .tab-cnt { background: var(--accent); color: #04070d; }
+
+  .main { flex: 1; min-width: 0; padding: 20px 22px 60px; }
+  .wrap { max-width: 1220px; margin: 0 auto; }
+
+  .sec-head {
+    display: flex; align-items: flex-end; justify-content: space-between; gap: 12px;
+    flex-wrap: wrap; padding-bottom: 12px; margin-bottom: 16px; border-bottom: 1px solid var(--line);
+  }
+  .sec-head h1 { font-family: var(--font-hud); font-size: 1.05rem; letter-spacing: 0.05em; color: var(--text); }
+  .sec-head p { font-size: 0.82rem; color: var(--muted); margin-top: 2px; }
+
+  .panel {
+    background: var(--surface); border: 1px solid var(--line);
+    border-radius: var(--radius-lg); padding: 16px; margin-bottom: 14px;
+  }
+  .panel h2 {
+    font-family: var(--font-mono); font-size: 0.72rem; font-weight: 800;
+    letter-spacing: 0.09em; color: var(--info); text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  /* FORMS */
+  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .field { display: flex; flex-direction: column; gap: 5px; }
+  .field label {
+    font-family: var(--font-mono); font-size: 0.66rem; font-weight: 700;
+    color: var(--muted); letter-spacing: 0.04em; text-transform: uppercase;
+  }
+  .inp, .sel, .txa {
+    width: 100%; background: var(--bg); border: 1px solid var(--line);
+    color: var(--text); border-radius: 8px; padding: 8px 11px;
+    font-size: 0.85rem; outline: none; transition: border-color 0.14s;
+  }
+  .inp:focus, .sel:focus, .txa:focus { border-color: var(--info); }
+  .txa { resize: vertical; min-height: 68px; line-height: 1.45; }
+  .chk-row {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 0.83rem; color: var(--text); cursor: pointer;
+  }
+  .chk-row input { width: 16px; height: 16px; accent-color: var(--accent); }
+
+  /* BANNER PREVIEW */
+  .banner-preview {
+    position: relative; width: 100%; min-height: 104px; border-radius: 11px;
+    border: 1px solid var(--line-strong); padding: 16px 18px;
+    background-color: var(--surface-2); background-size: cover; background-position: center;
+    overflow: hidden; display: flex; flex-direction: column; justify-content: center; margin-top: 10px;
+  }
+  .banner-preview::before {
+    content: ""; position: absolute; inset: 0;
+    background: linear-gradient(90deg, rgba(2,4,8,var(--pv-op,0.72)), rgba(2,4,8,calc(var(--pv-op,0.72)*0.82)));
+    z-index: 0;
+  }
+  .banner-preview > * { position: relative; z-index: 1; }
+  .pv-eyebrow { font-family: var(--font-mono); font-size: 0.62rem; color: var(--accent); letter-spacing: 0.1em; }
+  .pv-title { font-family: var(--font-hud); font-size: 1.15rem; font-weight: 900; color: var(--text); margin: 2px 0; }
+  .pv-title span { color: var(--accent); }
+  .pv-sub { font-size: 0.78rem; color: var(--muted); }
+
+  /* LIST ROWS */
+  .toolbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+  .toolbar .inp { max-width: 320px; }
+  .item-list { display: flex; flex-direction: column; gap: 8px; }
+  .adm-row {
+    background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 10px 13px; display: flex; align-items: center; gap: 12px;
+  }
+  .adm-row.is-draft { border-left: 3px solid var(--warn); background: rgba(251, 191, 36, 0.03); }
+  .adm-row.is-pub { border-left: 3px solid var(--live); }
+  .adm-thumb {
+    width: 96px; aspect-ratio: 16 / 9; border-radius: 6px; overflow: hidden;
+    background: var(--bg); border: 1px solid var(--line); flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center; font-size: 1rem;
+  }
+  .adm-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .adm-info { flex: 1; min-width: 0; }
+  .adm-title-line { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 2px; }
+  .adm-title-line strong { font-size: 0.9rem; color: var(--text); }
+  .adm-desc { font-size: 0.78rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .adm-acts { display: flex; align-items: center; gap: 5px; flex-shrink: 0; flex-wrap: wrap; justify-content: flex-end; }
+
+  .badge {
+    font-family: var(--font-mono); font-size: 0.6rem; font-weight: 700;
+    padding: 2px 6px; border-radius: 5px; border: 1px solid var(--line);
+    background: var(--surface-2); color: var(--muted); white-space: nowrap;
+  }
+  .badge.pub { color: var(--live); border-color: rgba(0,255,136,0.35); background: var(--live-soft); }
+  .badge.draft { color: var(--warn); border-color: rgba(251,191,36,0.4); background: var(--warn-soft); }
+  .badge.info { color: var(--info); border-color: rgba(0,229,255,0.32); background: var(--info-soft); }
+  .badge.accent { color: var(--accent); border-color: rgba(255,106,0,0.4); background: var(--accent-soft); }
+
+  /* AUDIT BOXES */
+  .audit-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; margin-bottom: 14px; }
+  .kpi {
+    background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px;
+  }
+  .kpi span { font-family: var(--font-mono); font-size: 0.62rem; color: var(--dim); text-transform: uppercase; }
+  .kpi strong { display: block; font-family: var(--font-hud); font-size: 1.25rem; color: var(--text); margin-top: 2px; }
+  .alert-item {
+    padding: 9px 12px; border-radius: 8px; font-family: var(--font-mono); font-size: 0.72rem;
+    margin-bottom: 7px; border: 1px solid var(--line); background: var(--bg);
+  }
+  .alert-item.err { border-color: var(--danger); color: var(--danger); background: var(--danger-soft); }
+  .alert-item.warn { border-color: var(--warn); color: var(--warn); background: var(--warn-soft); }
+  .alert-item.ok { border-color: var(--live); color: var(--live); background: var(--live-soft); }
+
+  /* MODAL */
+  .modal-bg {
+    position: fixed; inset: 0; background: rgba(1, 3, 6, 0.86); z-index: 150;
+    display: none; align-items: center; justify-content: center; padding: 16px; overflow-y: auto;
+  }
+  .modal-bg.open { display: flex; }
+  .modal {
+    width: 100%; max-width: 720px; max-height: 92vh; overflow-y: auto;
+    background: var(--surface); border: 1px solid var(--line-strong);
+    border-radius: var(--radius-lg); padding: 20px;
+  }
+  .modal-head {
+    display: flex; justify-content: space-between; align-items: center;
+    padding-bottom: 10px; margin-bottom: 14px; border-bottom: 1px solid var(--line);
+  }
+  .modal-head h2 { font-family: var(--font-hud); font-size: 0.96rem; color: var(--info); }
+  .modal-foot { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--line); }
+
+  /* MEDIA SLOTS (UP TO 10) */
+  .slots-wrap {
+    background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 12px; margin-top: 10px;
+  }
+  .slot-item {
+    display: grid; grid-template-columns: 76px minmax(0, 1fr) 92px auto; gap: 8px; align-items: center;
+    padding: 7px; border-radius: 8px; background: var(--surface); border: 1px solid var(--line); margin-bottom: 7px;
+  }
+  .slot-pv {
+    width: 76px; aspect-ratio: 16 / 9; border-radius: 5px; overflow: hidden;
+    background: #020408; border: 1px solid var(--line); display: flex; align-items: center; justify-content: center;
+    font-family: var(--font-mono); font-size: 0.62rem; color: var(--dim);
+  }
+  .slot-pv img, .slot-pv video { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .slot-acts { display: flex; gap: 4px; align-items: center; }
+
+  .toast {
+    position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%);
+    background: var(--surface-3); border: 1px solid var(--live); color: var(--live);
+    font-family: var(--font-mono); font-size: 0.72rem; font-weight: 700;
+    padding: 9px 16px; border-radius: 999px; z-index: 300; white-space: nowrap;
+  }
+
+  @media (max-width: 900px) {
+    .shell { flex-direction: column; }
+    .tabs-rail {
+      width: 100%; flex-direction: row; overflow-x: auto; border-right: 0; border-bottom: 1px solid var(--line);
+      padding: 8px 10px;
+    }
+    .tab-btn { width: auto; flex-shrink: 0; height: 36px; }
+    .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    .adm-row { flex-wrap: wrap; }
+    .adm-acts { width: 100%; }
+    .slot-item { grid-template-columns: 64px minmax(0, 1fr); }
+    .slot-acts { grid-column: 1 / -1; justify-content: flex-end; }
+  }
+</style>
+</head>
+<body>
+
+<!-- PIN LOCK -->
+<div class="pin-lock" id="pin-lock">
+  <div class="pin-box">
+    <div style="font-size:1.7rem;">🔒</div>
+    <h2>BRUTE_MAN // ADMIN CMS v2.1</h2>
+    <p>Digite o PIN operacional (Padrão: 1234)</p>
+    <form id="pin-form">
+      <input type="password" id="pin-input" class="pin-input" placeholder="••••" autofocus>
+      <button type="submit" class="btn primary" style="width:100%; height:40px;">DESBLOQUEAR BANCADA →</button>
+    </form>
+  </div>
+</div>
+
+<!-- TOPBAR -->
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-sigla" id="top-sigla">HB</div>
+    <div class="brand-txt">
+      <strong>BRUTE_MAN</strong>
+      <span>ADMIN CMS v2.1</span>
+    </div>
+  </div>
+  <div class="top-actions">
+    <span class="status-pill" id="top-stats">0 pub • 0 rasc</span>
+    <button type="button" class="btn warn" id="btn-sim-public" title="Esconder rascunhos temporariamente para revisar como visitante">👁 Simular Público</button>
+    <input type="file" id="import-json-input" accept=".json" hidden>
+    <button type="button" class="btn" id="btn-import-json">⬆ Importar JSON</button>
+    <button type="button" class="btn live" id="btn-export-json">⬇ Baixar radar_catalogo.json</button>
+  </div>
+</header>
+
+<div class="sim-banner" id="sim-banner" hidden>
+  <span>👁 MODO SIMULAÇÃO PÚBLICA ATIVO — rascunhos e itens ocultos estão escondidos nesta lista.</span>
+  <button type="button" class="btn sm warn" id="btn-exit-sim">Sair da simulação</button>
+</div>
+
+<div class="shell">
+  <!-- 7 ABAS DO CMS -->
+  <nav class="tabs-rail" aria-label="Módulos do Admin">
+    <button type="button" class="tab-btn active" data-tab="arsenal"><span>📦 Arsenal &amp; Casos</span><span class="tab-cnt" id="cnt-arsenal">0</span></button>
+    <button type="button" class="tab-btn" data-tab="identidade"><span>🎨 Topo &amp; Identidade</span></button>
+    <button type="button" class="tab-btn" data-tab="menus"><span>🧭 Menus &amp; Atalhos</span></button>
+    <button type="button" class="tab-btn" data-tab="categorias"><span>🏷 Categorias</span><span class="tab-cnt" id="cnt-cats">0</span></button>
+    <button type="button" class="tab-btn" data-tab="prompts"><span>📋 Cofre de Prompts</span><span class="tab-cnt" id="cnt-prompts">0</span></button>
+    <button type="button" class="tab-btn" data-tab="agentes"><span>👾 Agentes</span><span class="tab-cnt" id="cnt-agentes">0</span></button>
+    <button type="button" class="tab-btn" data-tab="publicacao"><span>🚀 Carrossel &amp; Auditoria</span></button>
+  </nav>
+
+  <main class="main">
+    <div class="wrap">
+
+      <!-- ABA 1: ARSENAL (ITENS & CASOS) -->
+      <section id="tab-arsenal">
+        <div class="sec-head">
+          <div>
+            <h1>ARSENAL // FERRAMENTAS, PROJETOS &amp; ESTUDOS DE CASO</h1>
+            <p>Gerencie até 10 mídias por card (imagem, vídeo, Drive, YouTube ou teste local), status Publicado/Rascunho e Dossiê em Foco.</p>
+          </div>
+          <button type="button" class="btn primary" id="btn-new-tool">+ Novo Registro</button>
+        </div>
+
+        <div class="toolbar">
+          <input type="search" class="inp" id="tool-search" placeholder="Filtrar por título, descrição ou fonte...">
+          <select class="sel" id="tool-status-filter" style="width:170px;">
+            <option value="all">Status: Todos</option>
+            <option value="pub">🟢 Publicados</option>
+            <option value="draft">🟡 Rascunhos</option>
+          </select>
+          <select class="sel" id="tool-cat-filter" style="width:185px;"></select>
+        </div>
+
+        <div class="item-list" id="arsenal-list"></div>
+      </section>
+
+      <!-- ABA 2: TOPO & IDENTIDADE -->
+      <section id="tab-identidade" hidden>
+        <div class="sec-head">
+          <div>
+            <h1>TOPO, BANNER &amp; IDENTIDADE DO PORTAL</h1>
+            <p>Edite textos da marca, banner de fundo do cabeçalho e regras do Dossiê em Foco sem mexer no código HTML.</p>
+          </div>
+          <button type="button" class="btn primary" id="btn-save-ident">💾 Salvar Identidade</button>
+        </div>
+
+        <div class="panel">
+          <h2>Marca &amp; Cabeçalho</h2>
+          <div class="grid-3">
+            <div class="field"><label>Sigla do Logo</label><input class="inp" id="cfg-sigla" maxlength="4"></div>
+            <div class="field"><label>Nome da Marca</label><input class="inp" id="cfg-marca"></div>
+            <div class="field"><label>Sub-marca</label><input class="inp" id="cfg-marcaSub"></div>
+          </div>
+          <div class="grid-2" style="margin-top:10px;">
+            <div class="field"><label>Eyebrow (linha fina acima do título)</label><input class="inp" id="cfg-eyebrow"></div>
+            <div class="field"><label>Visão Inicial Padrão do Feed</label>
+              <select class="sel" id="cfg-visaoPadrao">
+                <option value="list">Lista (com mini-capa 16:9)</option>
+                <option value="grid2">Grade 2 Colunas (16:9)</option>
+                <option value="grid5">Grade Quadrada (1:1)</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid-2" style="margin-top:10px;">
+            <div class="field"><label>Título Principal (use // para cor âmbar)</label><input class="inp" id="cfg-titulo"></div>
+            <div class="field"><label>Placeholder da Busca</label><input class="inp" id="cfg-buscaPlaceholder"></div>
+          </div>
+          <div class="field" style="margin-top:10px;"><label>Subtítulo Descritivo</label><input class="inp" id="cfg-subtitulo"></div>
+        </div>
+
+        <div class="panel">
+          <h2>Banner de Imagem do Topo (Masthead)</h2>
+          <div class="grid-3">
+            <div class="field" style="grid-column: span 2;">
+              <label>URL da Imagem do Banner (Link externo, Google Drive ou teste local)</label>
+              <div style="display:flex; gap:8px;">
+                <input class="inp" id="cfg-bannerTopo" placeholder="Deixe vazio para manter o Black Tático puro">
+                <label class="btn" style="flex-shrink:0;">📁 Local<input type="file" accept="image/*" id="cfg-banner-file" hidden></label>
+                <button type="button" class="btn danger" id="cfg-banner-clear" style="flex-shrink:0;">✕</button>
+              </div>
+            </div>
+            <div class="field">
+              <label>Overlay Escuro: <span id="lbl-banner-op">72%</span></label>
+              <input type="range" id="cfg-bannerOpacidade" min="20" max="95" value="72" style="margin-top:10px; accent-color:var(--accent);">
+            </div>
+          </div>
+          <div class="banner-preview" id="banner-preview">
+            <div class="pv-eyebrow" id="pv-eyebrow"></div>
+            <div class="pv-title" id="pv-title"></div>
+            <div class="pv-sub" id="pv-sub"></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h2>Dossiê em Foco (Banner Destaque)</h2>
+          <div class="grid-2" style="margin-bottom:10px;">
+            <label class="chk-row"><input type="checkbox" id="cfg-destaqueVisivel"> Exibir o banner "Dossiê em Foco" no topo</label>
+            <div class="field"><label>Rótulo do Selo</label><input class="inp" id="cfg-destaqueLabel"></div>
+          </div>
+          <div class="grid-2">
+            <div class="field"><label>Item Fixado em Foco</label><select class="sel" id="cfg-destaqueId"></select></div>
+            <div class="field"><label>Texto do Botão Secundário</label><input class="inp" id="cfg-destaqueBotao"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ABA 3: MENUS & ATALHOS -->
+      <section id="tab-menus" hidden>
+        <div class="sec-head">
+          <div>
+            <h1>MENUS LATERAIS &amp; ATALHOS DO TOPO</h1>
+            <p>Renomeie, reordene ou oculte itens do menu lateral e gerencie os botões de atalho ao lado do título.</p>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h2>Menu Lateral (Dock Rail) &amp; Mobile</h2>
+          <div class="item-list" id="menus-list"></div>
+        </div>
+
+        <div class="panel">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <h2 style="margin:0;">Botões de Atalho no Topo (2×2 à direita)</h2>
+            <button type="button" class="btn primary sm" id="btn-new-shortcut">+ Novo Atalho</button>
+          </div>
+          <div class="item-list" id="shortcuts-list"></div>
+        </div>
+      </section>
+
+      <!-- ABA 4: CATEGORIAS -->
+      <section id="tab-categorias" hidden>
+        <div class="sec-head">
+          <div>
+            <h1>GESTOR DE CATEGORIAS</h1>
+            <p>Crie, renomeie, troque o ícone, reordene ou oculte categorias da faixa de filtros.</p>
+          </div>
+          <button type="button" class="btn primary" id="btn-new-cat">+ Nova Categoria</button>
+        </div>
+        <div class="item-list" id="cats-list"></div>
+      </section>
+
+      <!-- ABA 5: COFRE DE PROMPTS -->
+      <section id="tab-prompts" hidden>
+        <div class="sec-head">
+          <div>
+            <h1>COFRE DE PROMPTS</h1>
+            <p>Edite, reordene e controle quais prompts aparecem publicados no site.</p>
+          </div>
+          <button type="button" class="btn primary" id="btn-new-prompt">+ Novo Prompt</button>
+        </div>
+        <div class="item-list" id="prompts-list"></div>
+      </section>
+
+      <!-- ABA 6: AGENTES -->
+      <section id="tab-agentes" hidden>
+        <div class="sec-head">
+          <div>
+            <h1>AGENTES &amp; PERSONAGENS</h1>
+            <p>Configure os cards da seção Agentes com cor, selo, codinome, avatar e visibilidade.</p>
+          </div>
+          <button type="button" class="btn primary" id="btn-new-agent">+ Novo Agente</button>
+        </div>
+        <div class="item-list" id="agents-list"></div>
+      </section>
+
+      <!-- ABA 7: CARROSSEL, AUDITORIA & PUBLICAÇÃO -->
+      <section id="tab-publicacao" hidden>
+        <div class="sec-head">
+          <div>
+            <h1>CARROSSEL AUTOMÁTICO, AUDITORIA &amp; PUBLICAÇÃO</h1>
+            <p>Configure o giro automático das mídias, valide a integridade do JSON e baixe o arquivo pronto para o GitHub Pages.</p>
+          </div>
+          <button type="button" class="btn live" id="btn-export-json-2">⬇ Baixar radar_catalogo.json</button>
+        </div>
+
+        <div class="panel">
+          <h2>Carrossel Vivo Automático (Cards 16:9 e 1:1)</h2>
+          <div class="grid-2" style="align-items:center;">
+            <label class="chk-row"><input type="checkbox" id="cfg-carrosselAuto"> Ativar troca automática de imagens nos cards</label>
+            <div class="field">
+              <label>Tempo entre slides (segundos — de 2 a 30s)</label>
+              <input type="number" class="inp" id="cfg-carrosselSegundos" min="2" max="30" value="5">
+            </div>
+          </div>
+          <p style="font-size:0.78rem; color:var(--muted); margin-top:8px;">
+            Pausa automaticamente quando o visitante passa o mouse em cima do card ou dá play em um vídeo (YouTube/Drive).
+          </p>
+        </div>
+
+        <div class="panel">
+          <h2>Resumo da Base</h2>
+          <div class="audit-grid" id="audit-kpis"></div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn" id="btn-load-published">↻ Carregar radar_catalogo.json da pasta</button>
+            <button type="button" class="btn danger" id="btn-reset-default">⚠ Restaurar Padrão Embutido</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h2>Validador Automático antes de Publicar</h2>
+          <div id="audit-alerts"></div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+</div>
+
+<!-- MODAL FERRAMENTA / ESTUDO / PROJETO (COM ATÉ 10 MÍDIAS) -->
+<div class="modal-bg" id="modal-tool">
+  <div class="modal">
+    <div class="modal-head">
+      <h2 id="mt-title">+ Novo Registro</h2>
+      <button type="button" class="btn sm" id="mt-close">✕</button>
+    </div>
+    <input type="hidden" id="mt-idx" value="-1">
+    <input type="hidden" id="mt-id" value="">
+
+    <div class="grid-2">
+      <div class="field" style="grid-column: span 2;">
+        <label>URL de Destino</label>
+        <div style="display:flex; gap:8px;">
+          <input class="inp" id="mt-url" placeholder="https://...">
+          <button type="button" class="btn" id="mt-fetch-btn" style="flex-shrink:0;">⚡ Puxar Info</button>
+        </div>
+        <span id="mt-fetch-msg" style="font-family:var(--font-mono); font-size:0.68rem; color:var(--live);"></span>
+      </div>
+      <div class="field"><label>Nome / Título</label><input class="inp" id="mt-nome" placeholder="Ex: BRUTE_MAN // SMARTBOX TV"></div>
+      <div class="field"><label>Tipo de Conteúdo</label>
+        <select class="sel" id="mt-tipoConteudo">
+          <option value="Ferramenta">Ferramenta</option>
+          <option value="Projeto">Projeto</option>
+          <option value="Estudo de Caso">Estudo de Caso</option>
+        </select>
+      </div>
+      <div class="field" style="grid-column: span 2;"><label>Descrição</label><textarea class="txa" id="mt-desc" placeholder="Breve resumo exibido nos cards e no dossiê..."></textarea></div>
+      <div class="field"><label>Categoria</label><select class="sel" id="mt-cat"></select></div>
+      <div class="field"><label>Licença</label>
+        <select class="sel" id="mt-tipo">
+          <option value="Grátis">Grátis</option>
+          <option value="Freemium">Freemium</option>
+          <option value="Open Source">Open Source</option>
+          <option value="Meu Sistema">Meu Sistema</option>
+        </select>
+      </div>
+      <div class="field"><label>Fonte / Autor</label><input class="inp" id="mt-fonte" placeholder="Ex: Google, @bruto_man"></div>
+      <div class="field"><label>Selo / Versão</label><input class="inp" id="mt-ver" placeholder="Ex: v2.0, Caso #01"></div>
+      <div class="field"><label>Nota (1 a 5)</label>
+        <select class="sel" id="mt-nota">
+          <option value="5">★★★★★ (5)</option>
+          <option value="4">★★★★☆ (4)</option>
+          <option value="3">★★★☆☆ (3)</option>
+        </select>
+      </div>
+      <div class="field" style="justify-content:center; gap:8px;">
+        <label class="chk-row"><input type="checkbox" id="mt-publicado" checked> 🟢 Publicado (visível ao público)</label>
+        <label class="chk-row"><input type="checkbox" id="mt-destaque"> ★ Fixar como Dossiê em Foco</label>
+      </div>
+    </div>
+
+    <div class="slots-wrap">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <span style="font-family:var(--font-mono); font-size:0.7rem; font-weight:700; color:var(--info);">
+          🎞 CARROSSEL DE MÍDIAS (<span id="mt-media-count">0</span>/10) — URL, Drive, YouTube ou Local
+        </span>
+        <button type="button" class="btn sm primary" id="mt-add-media">+ Adicionar Mídia</button>
+      </div>
+      <div id="mt-media-slots"></div>
+    </div>
+
+    <div class="modal-foot">
+      <button type="button" class="btn" id="mt-cancel">Cancelar</button>
+      <button type="button" class="btn primary" id="mt-save">Salvar Registro</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL PROMPT -->
+<div class="modal-bg" id="modal-prompt">
+  <div class="modal" style="max-width:560px;">
+    <div class="modal-head"><h2 id="mp-title">+ Novo Prompt</h2><button type="button" class="btn sm" data-close="modal-prompt">✕</button></div>
+    <input type="hidden" id="mp-idx" value="-1">
+    <div class="grid-2">
+      <div class="field"><label>Título</label><input class="inp" id="mp-titulo"></div>
+      <div class="field"><label>Categoria</label><input class="inp" id="mp-cat" placeholder="Imagem, Vídeo, Código"></div>
+    </div>
+    <div class="field" style="margin-top:10px;"><label>Texto do Prompt</label><textarea class="txa" id="mp-texto" rows="6"></textarea></div>
+    <label class="chk-row" style="margin-top:10px;"><input type="checkbox" id="mp-pub" checked> 🟢 Publicado</label>
+    <div class="modal-foot">
+      <button type="button" class="btn" data-close="modal-prompt">Cancelar</button>
+      <button type="button" class="btn primary" id="mp-save">Salvar Prompt</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL AGENTE -->
+<div class="modal-bg" id="modal-agent">
+  <div class="modal" style="max-width:560px;">
+    <div class="modal-head"><h2 id="ma-title">+ Novo Agente</h2><button type="button" class="btn sm" data-close="modal-agent">✕</button></div>
+    <input type="hidden" id="ma-idx" value="-1">
+    <div class="grid-2">
+      <div class="field"><label>Nome</label><input class="inp" id="ma-nome"></div>
+      <div class="field"><label>Codinome</label><input class="inp" id="ma-codinome"></div>
+      <div class="field"><label>Selo / Função</label><input class="inp" id="ma-selo"></div>
+      <div class="field"><label>Cor de Destaque</label><input class="inp" type="color" id="ma-cor" value="#ff6a00" style="height:38px; padding:3px;"></div>
+    </div>
+    <div class="field" style="margin-top:10px;">
+      <label>Avatar (URL externa, Google Drive ou teste local)</label>
+      <div style="display:flex; gap:8px;">
+        <input class="inp" id="ma-avatar" placeholder="Opcional">
+        <label class="btn" style="flex-shrink:0;">📁 Local<input type="file" accept="image/*" id="ma-avatar-file" hidden></label>
+      </div>
+    </div>
+    <div class="field" style="margin-top:10px;"><label>Bio curta</label><textarea class="txa" id="ma-bio" rows="3"></textarea></div>
+    <label class="chk-row" style="margin-top:10px;"><input type="checkbox" id="ma-pub" checked> 🟢 Publicado</label>
+    <div class="modal-foot">
+      <button type="button" class="btn" data-close="modal-agent">Cancelar</button>
+      <button type="button" class="btn primary" id="ma-save">Salvar Agente</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL ATALHO -->
+<div class="modal-bg" id="modal-shortcut">
+  <div class="modal" style="max-width:520px;">
+    <div class="modal-head"><h2 id="ms-title">+ Novo Atalho</h2><button type="button" class="btn sm" data-close="modal-shortcut">✕</button></div>
+    <input type="hidden" id="ms-idx" value="-1">
+    <div class="grid-3">
+      <div class="field"><label>Ícone / Emoji</label><input class="inp" id="ms-icone" placeholder="⚡"></div>
+      <div class="field"><label>Rótulo</label><input class="inp" id="ms-rotulo"></div>
+      <div class="field"><label>Selo (opcional)</label><input class="inp" id="ms-selo" placeholder="NEW"></div>
+    </div>
+    <div class="grid-2" style="margin-top:10px;">
+      <div class="field"><label>Tipo de Ação</label>
+        <select class="sel" id="ms-acao">
+          <option value="cat">Filtrar Categoria</option>
+          <option value="view">Mudar Visão (list/grid2/grid5)</option>
+          <option value="section">Abrir Seção (prompts/ferramentas/agentes)</option>
+          <option value="url">Abrir Link Externo</option>
+        </select>
+      </div>
+      <div class="field"><label>Alvo (nome, modo ou URL)</label><input class="inp" id="ms-alvo" placeholder="IA & Agentes"></div>
+    </div>
+    <label class="chk-row" style="margin-top:10px;"><input type="checkbox" id="ms-visivel" checked> Visível no topo</label>
+    <div class="modal-foot">
+      <button type="button" class="btn" data-close="modal-shortcut">Cancelar</button>
+      <button type="button" class="btn primary" id="ms-save">Salvar Atalho</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+
+<script>
+const DEFAULT_DATA = {"schemaVersion": "2.0", "config": {"sigla": "HB", "marca": "BRUTE_MAN", "marcaSub": "ARSENAL IA", "eyebrow": "ESTAÇÃO DE CURADORIA // BLACK TÁTICO", "titulo": "BRUTE_MAN // ARSENAL IA", "subtitulo": "Diretório independente de ferramentas IA, projetos e estudos de caso.", "buscaPlaceholder": "Buscar ferramenta, estudo, prompt ou fonte...", "visaoPadrao": "list", "destaqueVisivel": true, "destaqueLabel": "DOSSIÊ EM FOCO", "destaqueId": "brute-man-smartbox-tv", "destaqueBotao": "Abrir Dossiê →", "atalhos": [{"id": "at-ia", "icone": "🤖", "rotulo": "IA & Agentes", "selo": "", "acao": "cat", "alvo": "IA & Agentes", "visivel": true}, {"id": "at-arte", "icone": "🎨", "rotulo": "Arte & Vídeo", "selo": "", "acao": "cat", "alvo": "Arte & Vídeo", "visivel": true}, {"id": "at-video", "icone": "🎬", "rotulo": "Vídeo & Voz", "selo": "NEW", "acao": "cat", "alvo": "Vídeo & Áudio", "visivel": true}, {"id": "at-dossies", "icone": "⊞", "rotulo": "Dossiês 1:1", "selo": "1:1", "acao": "view", "alvo": "grid5", "visivel": true}], "menus": [{"id": "feed", "rotulo": "Feed", "visivel": true}, {"id": "radar", "rotulo": "Radar", "visivel": true}, {"id": "gratis", "rotulo": "Grátis", "visivel": true}, {"id": "dossies", "rotulo": "Dossiês", "visivel": true}, {"id": "prompts", "rotulo": "Prompts", "visivel": true}, {"id": "ferramentas", "rotulo": "Ferramentas", "visivel": true}, {"id": "agentes", "rotulo": "Agentes", "visivel": true}]}, "categorias": [{"id": "ia-agentes", "nome": "IA & Agentes", "icone": "🤖", "visivel": true}, {"id": "arte-video", "nome": "Arte & Vídeo", "icone": "🎨", "visivel": true}, {"id": "video-audio", "nome": "Vídeo & Áudio", "icone": "🎬", "visivel": true}, {"id": "codigo-dev", "nome": "Código & Dev", "icone": "💻", "visivel": true}, {"id": "meus-projetos", "nome": "Meus Projetos", "icone": "🚀", "visivel": true}, {"id": "produtividade", "nome": "Produtividade", "icone": "⚡", "visivel": true}], "ferramentas": [{"id": "brute-man-smartbox-tv", "publicado": true, "tipoConteudo": "Projeto", "nome": "BRUTE_MAN // SMARTBOX TV", "url": "https://bruto-man.github.io/brute_man_tv", "midias": [{"src": "https://drive.google.com/open?id=1ZbfJkS1DuobXVnNGG5uZIA4zrz1qkv14&usp=drive_fs", "tipo": "image"}, {"src": "https://drive.google.com/open?id=18W-f0IGTRR2-0IfJssIwQOcBHg8h6c6J&usp=drive_fs", "tipo": "image"}], "desc": "TELÃO BRUTO E RAIZ — central de entretenimento, canais e transmissão contínua.", "cat": "Vídeo & Áudio", "tipo": "Grátis", "fonte": "brute_man_tv", "ver": "v2.0", "nota": 5, "destaque": true, "acessos": 10, "likes": 0, "dislikes": 0, "data": "2026-12-08T01:29:08.745Z"}, {"id": "brute-man-smartbox-tv-rascunho", "publicado": false, "tipoConteudo": "Projeto", "nome": "BRUTE_MAN // SMARTBOX TV (Rascunho Duplicado)", "url": "https://bruto-man.github.io/brute_man_tv", "midias": [], "desc": "Entrada duplicada preservada como rascunho — oculta automaticamente na versão pública.", "cat": "Código & Dev", "tipo": "Freemium", "fonte": "github.io", "ver": "", "nota": 5, "destaque": false, "acessos": 2, "likes": 0, "dislikes": 0, "data": "2026-12-08T01:12:10.674Z"}, {"id": "google-ai-studio", "publicado": true, "tipoConteudo": "Ferramenta", "nome": "Google AI Studio", "url": "https://aistudio.google.com", "midias": [], "desc": "Prototipagem rápida, engenharia de prompts e testes diretos com modelos Gemini.", "cat": "IA & Agentes", "tipo": "Grátis", "fonte": "Google", "ver": "Gemini", "nota": 5, "destaque": false, "acessos": 12, "likes": 0, "dislikes": 0, "data": "2026-12-07T02:00:00.000Z"}, {"id": "claude-ai", "publicado": true, "tipoConteudo": "Ferramenta", "nome": "Claude AI", "url": "https://claude.ai", "midias": [], "desc": "Agente avançado para geração de código, arquitetura web e artefatos interativos.", "cat": "Código & Dev", "tipo": "Freemium", "fonte": "Anthropic", "ver": "Sonnet/Opus", "nota": 5, "destaque": false, "acessos": 9, "likes": 0, "dislikes": 0, "data": "2026-12-07T01:40:00.000Z"}, {"id": "seaart-ai", "publicado": true, "tipoConteudo": "Ferramenta", "nome": "SeaArt AI", "url": "https://www.seaart.ai", "midias": [], "desc": "Plataforma de geração de imagens, personagens e cenários cinematográficos com IA.", "cat": "Arte & Vídeo", "tipo": "Freemium", "fonte": "SeaArt", "ver": "Arte IA", "nota": 5, "destaque": false, "acessos": 8, "likes": 0, "dislikes": 0, "data": "2026-12-07T01:20:00.000Z"}, {"id": "comfyui", "publicado": true, "tipoConteudo": "Ferramenta", "nome": "ComfyUI", "url": "https://github.com/comfyanonymous/ComfyUI", "midias": [], "desc": "Interface modular baseada em nós para fluxos avançados de difusão de imagem e vídeo.", "cat": "Arte & Vídeo", "tipo": "Open Source", "fonte": "GitHub", "ver": "Local/GPU", "nota": 5, "destaque": false, "acessos": 7, "likes": 0, "dislikes": 0, "data": "2026-12-07T01:00:00.000Z"}, {"id": "elevenlabs", "publicado": true, "tipoConteudo": "Ferramenta", "nome": "ElevenLabs", "url": "https://elevenlabs.io", "midias": [], "desc": "Síntese de voz realista, clonagem vocal e narração multilíngue por API.", "cat": "Vídeo & Áudio", "tipo": "Freemium", "fonte": "ElevenLabs", "ver": "Voz IA", "nota": 5, "destaque": false, "acessos": 6, "likes": 0, "dislikes": 0, "data": "2026-12-06T23:00:00.000Z"}, {"id": "google-developer-portal", "publicado": true, "tipoConteudo": "Ferramenta", "nome": "Google Developer Portal", "url": "https://developers.google.com", "midias": [], "desc": "Documentação oficial, APIs, SDKs e ferramentas para desenvolvedores.", "cat": "Código & Dev", "tipo": "Grátis", "fonte": "Google Dev", "ver": "Docs", "nota": 4, "destaque": false, "acessos": 5, "likes": 0, "dislikes": 0, "data": "2026-12-06T22:00:00.000Z"}, {"id": "caso-01-smartbox-tv", "publicado": true, "tipoConteudo": "Estudo de Caso", "nome": "BRUTE_MAN TV // SMARTBOX", "url": "https://bruto-man.github.io/brute_man_tv/", "midias": [], "desc": "Estudo de caso: central de entretenimento raiz e grade de canais 24/7.", "cat": "Meus Projetos", "tipo": "Meu Sistema", "fonte": "@bruto_man", "ver": "Caso #01", "nota": 5, "destaque": false, "acessos": 10, "likes": 0, "dislikes": 0, "data": "2026-12-06T21:00:00.000Z"}, {"id": "caso-02-hb-studio", "publicado": true, "tipoConteudo": "Estudo de Caso", "nome": "HB STUDIO // PALCO", "url": "https://bruto-man.github.io/", "midias": [], "desc": "Estudo de caso: estúdio de criação 16:9, narração IA e feed social.", "cat": "Meus Projetos", "tipo": "Meu Sistema", "fonte": "@bruto_man", "ver": "Caso #02", "nota": 5, "destaque": false, "acessos": 8, "likes": 0, "dislikes": 0, "data": "2026-12-06T20:00:00.000Z"}], "prompts": [{"id": "prompt-cyberpunk-noir-9-16", "publicado": true, "titulo": "Cena Cyberpunk Noir 9:16", "cat": "Imagem", "texto": "Cinematic cyberpunk noir scene at night, rain reflections on dark asphalt, neon cyan (#00e5ff) and amber (#ff6a00) rim lighting, ultra-detailed holographic HUD elements, anamorphic lens flare, 8k resolution --ar 9:16"}, {"id": "prompt-single-file-leve", "publicado": true, "titulo": "Arquitetura Single-File Leve", "cat": "Código", "texto": "Crie uma aplicação web em arquivo único HTML5/CSS/JS puro, sem frameworks pesados e sem Base64, usando variáveis CSS, localStorage com fallback try/catch e exportação em JSON compacto."}, {"id": "prompt-roteiro-curto-10s", "publicado": true, "titulo": "Roteiro Curto Impacto 10s", "cat": "Vídeo", "texto": "Gancho visual nos primeiros 2 segundos com corte seco, narração direta em português do Brasil sem enrolação, trilha synthwave grave e chamada final objetiva."}], "agentes": [{"id": "agente-bruto", "publicado": true, "nome": "BRUTO", "codinome": "BRUTE_MAN", "selo": "COMANDANTE", "cor": "#ff6a00", "bio": "Arquiteto do ecossistema, curadoria raiz, visão estratégica e operação tática.", "avatar": ""}, {"id": "agente-akira", "publicado": true, "nome": "AKIRA", "codinome": "TERMINAL_NOIR", "selo": "CYBER-HACKER", "cor": "#00e5ff", "bio": "Estética cyberpunk noir, direção visual e combate técnico de alta velocidade.", "avatar": ""}, {"id": "agente-valeria", "publicado": true, "nome": "VALÉRIA", "codinome": "PALCO_&_VOZ", "selo": "ESTÚDIO & VOZ", "cor": "#00ff88", "bio": "Apresentação, narração sintética e vitrine interativa de produtos e conteúdos.", "avatar": ""}]};
+const DRAFT_KEY = 'bruteman_radar_admin_v2';
+const PIN_SESSION_KEY = 'bruteman_radar_admin_ok_v2';
+
+let db = null;
+let simPublic = false;
+let draftMedias = [];
+
+const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+const slugify = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'item';
+
+function safeUrl(u) {
+  const s = String(u || '').trim();
+  if (!s) return '';
+  if (/^blob:/i.test(s)) return s;
+  return /^https?:\/\//i.test(s) ? s : 'https://' + s;
+}
+
+function extractGoogleId(u) {
+  const s = String(u || '');
+  if (!/drive\.google\.com|docs\.google\.com/i.test(s)) return '';
+  const m = s.match(/(?:drive\.google\.com|docs\.google\.com)\/(?:file|images|document|presentation|spreadsheets)\/d\/([\w-]+)/i) || s.match(/[?&]id=([\w-]+)/i);
+  return m ? m[1] : '';
+}
+
+function previewUrl(src, tipo) {
+  const s = String(src || '').trim();
+  if (!s) return '';
+  if (/^blob:/i.test(s)) return s;
+  const gid = extractGoogleId(s);
+  if (gid) return `https://drive.google.com/thumbnail?id=${gid}&sz=w400`;
+  const yt = s.match(/youtu\.be\/([\w-]{6,})/) || s.match(/[?&]v=([\w-]{6,})/) || s.match(/\/(?:shorts|embed)\/([\w-]{6,})/);
+  if (/youtube\.com|youtu\.be/i.test(s) && yt) return `https://i.ytimg.com/vi/${yt[1]}/hqdefault.jpg`;
+  return safeUrl(s);
+}
+
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = '✓ ' + msg;
+  el.hidden = false;
+  clearTimeout(window._tAdm);
+  window._tAdm = setTimeout(() => { el.hidden = true; }, 2500);
+}
+
+function persist() {
+  try {
+    // Remove URLs blob: temporárias antes de salvar no localStorage
+    const copy = JSON.parse(JSON.stringify(db));
+    if (copy.config && /^blob:/i.test(copy.config.bannerTopo || '')) copy.config.bannerTopo = '';
+    copy.ferramentas = (copy.ferramentas || []).map((t) => ({
+      ...t,
+      midias: (t.midias || []).filter((m) => m && m.src && !/^blob:/i.test(m.src))
+    }));
+    copy.agentes = (copy.agentes || []).map((a) => ({
+      ...a,
+      avatar: /^blob:/i.test(a.avatar || '') ? '' : (a.avatar || '')
+    }));
+    localStorage.setItem(DRAFT_KEY, JSON.stringify(copy));
+  } catch (e) {}
+  updateCounts();
+}
+
+function updateCounts() {
+  const pubT = db.ferramentas.filter((x) => x.publicado !== false).length;
+  const drfT = db.ferramentas.length - pubT;
+  document.getElementById('top-stats').textContent = `${pubT} pub • ${drfT} rasc`;
+  document.getElementById('cnt-arsenal').textContent = db.ferramentas.length;
+  document.getElementById('cnt-cats').textContent = db.categorias.length;
+  document.getElementById('cnt-prompts').textContent = db.prompts.length;
+  document.getElementById('cnt-agentes').textContent = db.agentes.length;
+  document.getElementById('top-sigla').textContent = (db.config && db.config.sigla) || 'HB';
+}
+
+function uniqueId(arr, base) {
+  const set = new Set(arr.map((x) => x.id));
+  let id = slugify(base);
+  let i = 2;
+  while (set.has(id)) id = slugify(base) + '-' + (i++);
+  return id;
+}
+
+function moveArr(arr, idx, dir) {
+  const n = idx + dir;
+  if (n < 0 || n >= arr.length) return;
+  const t = arr[idx];
+  arr[idx] = arr[n];
+  arr[n] = t;
+}
+
+/* ================= RENDER ABAS ================= */
+function renderAll() {
+  updateCounts();
+  renderArsenal();
+  renderIdentidade();
+  renderMenusAndShortcuts();
+  renderCategorias();
+  renderPrompts();
+  renderAgentes();
+  renderAudit();
+}
+
+function renderArsenal() {
+  const catSel = document.getElementById('tool-cat-filter');
+  const prevCat = catSel.value || 'all';
+  catSel.innerHTML = '<option value="all">Categoria: Todas</option>' +
+    db.categorias.map((c) => `<option value="${esc(c.nome)}">${esc(c.icone)} ${esc(c.nome)}</option>`).join('');
+  catSel.value = [...catSel.options].some((o) => o.value === prevCat) ? prevCat : 'all';
+
+  const q = document.getElementById('tool-search').value.trim().toLowerCase();
+  const st = document.getElementById('tool-status-filter').value;
+  const cf = catSel.value;
+
+  const list = db.ferramentas.map((t, i) => ({ t, i })).filter(({ t }) => {
+    const isPub = t.publicado !== false;
+    if (simPublic && !isPub) return false;
+    if (st === 'pub' && !isPub) return false;
+    if (st === 'draft' && isPub) return false;
+    if (cf !== 'all' && t.cat !== cf) return false;
+    if (!q) return true;
+    return [t.nome, t.desc, t.fonte, t.cat, t.ver].some((f) => String(f || '').toLowerCase().includes(q));
+  });
+
+  const el = document.getElementById('arsenal-list');
+  if (!list.length) {
+    el.innerHTML = '<div class="panel" style="text-align:center; color:var(--muted);">Nenhum item encontrado para os filtros atuais.</div>';
+    return;
+  }
+
+  el.innerHTML = list.map(({ t, i }) => {
+    const isPub = t.publicado !== false;
+    const medias = Array.isArray(t.midias) ? t.midias : [];
+    const thumb = medias.length ? previewUrl(medias[0].src, medias[0].tipo) : '';
+    const isFocus = db.config.destaqueId === t.id || (!db.config.destaqueId && t.destaque);
+    return `
+      <div class="adm-row ${isPub ? 'is-pub' : 'is-draft'}">
+        <div class="adm-thumb">${thumb ? `<img src="${esc(thumb)}" alt="" loading="lazy">` : '◈'}</div>
+        <div class="adm-info">
+          <div class="adm-title-line">
+            <span class="badge ${isPub ? 'pub' : 'draft'}">${isPub ? '🟢 PUBLICADO' : '🟡 RASCUNHO'}</span>
+            <strong>${esc(t.nome)}</strong>
+            ${isFocus ? '<span class="badge accent">★ EM FOCO</span>' : ''}
+            <span class="badge info">${esc(t.tipoConteudo || 'Ferramenta')}</span>
+            <span class="badge">${esc(t.cat)}</span>
+            ${medias.length ? `<span class="badge info">🎞 ${medias.length}/10</span>` : ''}
+          </div>
+          <div class="adm-desc">${esc(t.desc || '')} • <span style="color:var(--dim);">${esc(t.url)}</span></div>
+        </div>
+        <div class="adm-acts">
+          <button type="button" class="btn sm ${isPub ? 'warn' : 'live'}" data-t-toggle="${i}" title="Alternar Publicado / Rascunho">${isPub ? 'Ocultar' : 'Publicar'}</button>
+          <button type="button" class="btn sm" data-t-focus="${i}" title="Fixar como Dossiê em Foco">★</button>
+          <button type="button" class="btn sm" data-t-move="-1" data-t-idx="${i}" title="Subir">↑</button>
+          <button type="button" class="btn sm" data-t-move="1" data-t-idx="${i}" title="Descer">↓</button>
+          <button type="button" class="btn sm" data-t-dup="${i}" title="Duplicar">⧉</button>
+          <button type="button" class="btn sm" data-t-edit="${i}" title="Editar">✎</button>
+          <button type="button" class="btn sm danger" data-t-del="${i}" title="Excluir">✕</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function renderIdentidade() {
+  const c = db.config;
+  document.getElementById('cfg-sigla').value = c.sigla || '';
+  document.getElementById('cfg-marca').value = c.marca || '';
+  document.getElementById('cfg-marcaSub').value = c.marcaSub || '';
+  document.getElementById('cfg-eyebrow').value = c.eyebrow || '';
+  document.getElementById('cfg-titulo').value = c.titulo || '';
+  document.getElementById('cfg-subtitulo').value = c.subtitulo || '';
+  document.getElementById('cfg-buscaPlaceholder').value = c.buscaPlaceholder || '';
+  document.getElementById('cfg-visaoPadrao').value = c.visaoPadrao || 'list';
+  document.getElementById('cfg-bannerTopo').value = c.bannerTopo || '';
+  document.getElementById('cfg-bannerOpacidade').value = c.bannerOpacidade ?? 72;
+  document.getElementById('lbl-banner-op').textContent = (c.bannerOpacidade ?? 72) + '%';
+  document.getElementById('cfg-destaqueVisivel').checked = c.destaqueVisivel !== false;
+  document.getElementById('cfg-destaqueLabel').value = c.destaqueLabel || 'DOSSIÊ EM FOCO';
+  document.getElementById('cfg-destaqueBotao').value = c.destaqueBotao || 'Abrir Dossiê →';
+  document.getElementById('cfg-carrosselAuto').checked = !!c.carrosselAuto;
+  document.getElementById('cfg-carrosselSegundos').value = c.carrosselSegundos || 5;
+
+  const sel = document.getElementById('cfg-destaqueId');
+  sel.innerHTML = '<option value="">Automático (primeiro marcado como ★)</option>' +
+    db.ferramentas.filter((t) => t.publicado !== false).map((t) => `<option value="${esc(t.id)}">${esc(t.nome)}</option>`).join('');
+  sel.value = c.destaqueId || '';
+
+  updateBannerPreview();
+}
+
+function updateBannerPreview() {
+  const pv = document.getElementById('banner-preview');
+  const rawBanner = document.getElementById('cfg-bannerTopo').value.trim();
+  const op = Math.min(95, Math.max(20, Number(document.getElementById('cfg-bannerOpacidade').value) || 72));
+  document.getElementById('lbl-banner-op').textContent = op + '%';
+  pv.style.setProperty('--pv-op', (op / 100).toFixed(2));
+  const url = rawBanner ? previewUrl(rawBanner, 'image') : '';
+  pv.style.backgroundImage = url ? `url("${url.replace(/"/g, '%22')}")` : 'none';
+  document.getElementById('pv-eyebrow').textContent = document.getElementById('cfg-eyebrow').value || '';
+  const full = document.getElementById('cfg-titulo').value || '';
+  const parts = full.split('//');
+  document.getElementById('pv-title').innerHTML = parts.length >= 2
+    ? `${esc(parts[0].trim())} <span>// ${esc(parts.slice(1).join('//').trim())}</span>`
+    : esc(full);
+  document.getElementById('pv-sub').textContent = document.getElementById('cfg-subtitulo').value || '';
+}
+
+function renderMenusAndShortcuts() {
+  const ml = document.getElementById('menus-list');
+  ml.innerHTML = db.config.menus.map((m, i) => `
+    <div class="adm-row ${m.visivel !== false ? 'is-pub' : 'is-draft'}">
+      <div class="adm-info" style="display:flex; align-items:center; gap:10px;">
+        <span class="badge info">${esc(m.id)}</span>
+        <input class="inp" style="max-width:220px;" data-menu-label="${i}" value="${esc(m.rotulo)}">
+      </div>
+      <div class="adm-acts">
+        <button type="button" class="btn sm ${m.visivel !== false ? 'live' : 'warn'}" data-menu-toggle="${i}">${m.visivel !== false ? 'Visível' : 'Oculto'}</button>
+        <button type="button" class="btn sm" data-menu-move="-1" data-menu-idx="${i}">↑</button>
+        <button type="button" class="btn sm" data-menu-move="1" data-menu-idx="${i}">↓</button>
+      </div>
+    </div>
+  `).join('');
+
+  const sl = document.getElementById('shortcuts-list');
+  const atalhos = db.config.atalhos || [];
+  sl.innerHTML = atalhos.length ? atalhos.map((a, i) => `
+    <div class="adm-row ${a.visivel !== false ? 'is-pub' : 'is-draft'}">
+      <div class="adm-info">
+        <div class="adm-title-line">
+          <span>${esc(a.icone || '▸')}</span>
+          <strong>${esc(a.rotulo)}</strong>
+          ${a.selo ? `<span class="badge info">${esc(a.selo)}</span>` : ''}
+          <span class="badge">${esc(a.acao)} → ${esc(a.alvo)}</span>
+        </div>
+      </div>
+      <div class="adm-acts">
+        <button type="button" class="btn sm ${a.visivel !== false ? 'live' : 'warn'}" data-sc-toggle="${i}">${a.visivel !== false ? 'Visível' : 'Oculto'}</button>
+        <button type="button" class="btn sm" data-sc-move="-1" data-sc-idx="${i}">↑</button>
+        <button type="button" class="btn sm" data-sc-move="1" data-sc-idx="${i}">↓</button>
+        <button type="button" class="btn sm" data-sc-edit="${i}">✎</button>
+        <button type="button" class="btn sm danger" data-sc-del="${i}">✕</button>
+      </div>
+    </div>
+  `).join('') : '<p style="color:var(--muted); font-size:0.82rem;">Nenhum atalho cadastrado.</p>';
+}
+
+function renderCategorias() {
+  const el = document.getElementById('cats-list');
+  el.innerHTML = db.categorias.map((c, i) => {
+    const count = db.ferramentas.filter((t) => t.cat === c.nome && t.publicado !== false).length;
+    return `
+      <div class="adm-row ${c.visivel !== false ? 'is-pub' : 'is-draft'}">
+        <div class="adm-info" style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <input class="inp" style="width:62px; text-align:center;" data-cat-ico="${i}" value="${esc(c.icone || '◈')}">
+          <input class="inp" style="max-width:240px;" data-cat-name="${i}" value="${esc(c.nome)}">
+          <span class="badge info">${count} pub</span>
+        </div>
+        <div class="adm-acts">
+          <button type="button" class="btn sm ${c.visivel !== false ? 'live' : 'warn'}" data-cat-toggle="${i}">${c.visivel !== false ? 'Visível' : 'Oculta'}</button>
+          <button type="button" class="btn sm" data-cat-move="-1" data-cat-idx="${i}">↑</button>
+          <button type="button" class="btn sm" data-cat-move="1" data-cat-idx="${i}">↓</button>
+          <button type="button" class="btn sm danger" data-cat-del="${i}">✕</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function renderPrompts() {
+  const el = document.getElementById('prompts-list');
+  el.innerHTML = db.prompts.map((p, i) => {
+    const isPub = p.publicado !== false;
+    return `
+      <div class="adm-row ${isPub ? 'is-pub' : 'is-draft'}">
+        <div class="adm-info">
+          <div class="adm-title-line">
+            <span class="badge ${isPub ? 'pub' : 'draft'}">${isPub ? '🟢 PUB' : '🟡 RASC'}</span>
+            <strong>${esc(p.titulo)}</strong>
+            <span class="badge info">${esc(p.cat || 'Geral')}</span>
+          </div>
+          <div class="adm-desc">${esc(p.texto)}</div>
+        </div>
+        <div class="adm-acts">
+          <button type="button" class="btn sm ${isPub ? 'warn' : 'live'}" data-p-toggle="${i}">${isPub ? 'Ocultar' : 'Publicar'}</button>
+          <button type="button" class="btn sm" data-p-move="-1" data-p-idx="${i}">↑</button>
+          <button type="button" class="btn sm" data-p-move="1" data-p-idx="${i}">↓</button>
+          <button type="button" class="btn sm" data-p-dup="${i}">⧉</button>
+          <button type="button" class="btn sm" data-p-edit="${i}">✎</button>
+          <button type="button" class="btn sm danger" data-p-del="${i}">✕</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function renderAgentes() {
+  const el = document.getElementById('agents-list');
+  el.innerHTML = db.agentes.map((a, i) => {
+    const isPub = a.publicado !== false;
+    const av = a.avatar ? previewUrl(a.avatar, 'image') : '';
+    return `
+      <div class="adm-row ${isPub ? 'is-pub' : 'is-draft'}">
+        <div class="adm-thumb" style="width:52px; aspect-ratio:1/1; border-color:${esc(a.cor || '#ff6a00')};">
+          ${av ? `<img src="${esc(av)}" alt="">` : esc((a.nome || 'AG').slice(0,2).toUpperCase())}
+        </div>
+        <div class="adm-info">
+          <div class="adm-title-line">
+            <span class="badge ${isPub ? 'pub' : 'draft'}">${isPub ? '🟢 PUB' : '🟡 RASC'}</span>
+            <strong>${esc(a.nome)}</strong>
+            <span class="badge" style="color:${esc(a.cor || '#ff6a00')}; border-color:${esc(a.cor || '#ff6a00')};">${esc(a.selo || 'AGENTE')}</span>
+          </div>
+          <div class="adm-desc">${esc(a.bio || '')}</div>
+        </div>
+        <div class="adm-acts">
+          <button type="button" class="btn sm ${isPub ? 'warn' : 'live'}" data-a-toggle="${i}">${isPub ? 'Ocultar' : 'Publicar'}</button>
+          <button type="button" class="btn sm" data-a-move="-1" data-a-idx="${i}">↑</button>
+          <button type="button" class="btn sm" data-a-move="1" data-a-idx="${i}">↓</button>
+          <button type="button" class="btn sm" data-a-edit="${i}">✎</button>
+          <button type="button" class="btn sm danger" data-a-del="${i}">✕</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function renderAudit() {
+  const pub = db.ferramentas.filter((t) => t.publicado !== false);
+  const drf = db.ferramentas.length - pub.length;
+  const totalMedias = db.ferramentas.reduce((s, t) => s + ((t.midias && t.midias.length) || 0), 0);
+  const sizeKb = (new Blob([JSON.stringify(cleanForExport())]).size / 1024).toFixed(1);
+
+  document.getElementById('audit-kpis').innerHTML = `
+    <div class="kpi"><span>Publicados</span><strong style="color:var(--live);">${pub.length}</strong></div>
+    <div class="kpi"><span>Rascunhos</span><strong style="color:var(--warn);">${drf}</strong></div>
+    <div class="kpi"><span>Mídias Totais</span><strong style="color:var(--info);">${totalMedias}</strong></div>
+    <div class="kpi"><span>Tamanho JSON</span><strong>${sizeKb} KB</strong></div>
+  `;
+
+  const alerts = [];
+  const urlMap = {};
+  let hasBlob = false;
+  let hasDrive = false;
+  let hasBase64 = false;
+
+  db.ferramentas.forEach((t) => {
+    const key = safeUrl(t.url).replace(/\/+$/, '').toLowerCase();
+    if (key) {
+      urlMap[key] = (urlMap[key] || 0) + (t.publicado !== false ? 1 : 0);
+    }
+    (t.midias || []).forEach((m) => {
+      if (/^data:/i.test(m.src || '')) hasBase64 = true;
+      if (/^blob:/i.test(m.src || '')) hasBlob = true;
+      if (/drive\.google\.com/i.test(m.src || '')) hasDrive = true;
+    });
+  });
+  if (/^blob:/i.test(db.config.bannerTopo || '')) hasBlob = true;
+  if (/^data:/i.test(db.config.bannerTopo || '')) hasBase64 = true;
+
+  const dupUrls = Object.entries(urlMap).filter(([, c]) => c > 1);
+  if (hasBase64) alerts.push({ cls: 'err', txt: 'ERRO: Foi detectada mídia em Base64 (data:). Remova antes de exportar.' });
+  if (hasBlob) alerts.push({ cls: 'warn', txt: 'AVISO: Há arquivo(s) local(is) de teste (blob:) em memória — eles serão ignorados automaticamente ao exportar o JSON.' });
+  if (dupUrls.length) alerts.push({ cls: 'warn', txt: `AVISO: ${dupUrls.length} URL(s) publicada(s) duplicada(s) no Arsenal (considere marcar a sobra como Rascunho).` });
+  if (hasDrive) alerts.push({ cls: 'warn', txt: 'LEMBRETE: Confirme no Google Drive se todas as mídias usadas estão como "Qualquer pessoa com o link".' });
+  if (!alerts.length) alerts.push({ cls: 'ok', txt: 'OK: Base limpa, sem duplicidades publicadas, sem Base64 e pronta para exportar.' });
+
+  document.getElementById('audit-alerts').innerHTML = alerts.map((a) => `<div class="alert-item ${a.cls}">${esc(a.txt)}</div>`).join('');
+}
+
+/* ================= MODAL TOOL & 10 MEDIA SLOTS ================= */
+function renderDraftMediaSlots() {
+  document.getElementById('mt-media-count').textContent = draftMedias.length;
+  document.getElementById('mt-add-media').disabled = draftMedias.length >= 10;
+  const box = document.getElementById('mt-media-slots');
+  if (!draftMedias.length) {
+    box.innerHTML = '<div style="font-size:0.78rem; color:var(--dim); padding:8px; text-align:center;">Nenhuma mídia adicionada ainda. Clique em "+ Adicionar Mídia" (até 10).</div>';
+    return;
+  }
+  box.innerHTML = draftMedias.map((m, i) => {
+    const pv = previewUrl(m.src, m.tipo);
+    const isBlobVid = /^blob:/i.test(m.src) && m.tipo === 'video';
+    return `
+      <div class="slot-item">
+        <div class="slot-pv">${pv ? (isBlobVid ? `<video src="${esc(pv)}" muted></video>` : `<img src="${esc(pv)}" alt="">`) : `#${i+1}`}</div>
+        <input class="inp" data-ms-src="${i}" value="${esc(m.src || '')}" placeholder="URL externa, Drive, YouTube ou Local">
+        <select class="sel" data-ms-tipo="${i}">
+          <option value="" ${!m.tipo ? 'selected' : ''}>Auto</option>
+          <option value="image" ${m.tipo === 'image' ? 'selected' : ''}>Imagem</option>
+          <option value="video" ${m.tipo === 'video' ? 'selected' : ''}>Vídeo</option>
+        </select>
+        <div class="slot-acts">
+          <label class="btn sm live" title="Testar arquivo local">📁<input type="file" accept="image/*,video/*" data-ms-file="${i}" hidden></label>
+          <button type="button" class="btn sm" data-ms-move="-1" data-ms-idx="${i}">↑</button>
+          <button type="button" class="btn sm" data-ms-move="1" data-ms-idx="${i}">↓</button>
+          <button type="button" class="btn sm danger" data-ms-del="${i}">✕</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function openToolModal(idx) {
+  const catSel = document.getElementById('mt-cat');
+  catSel.innerHTML = db.categorias.map((c) => `<option value="${esc(c.nome)}">${esc(c.icone)} ${esc(c.nome)}</option>`).join('');
+  document.getElementById('mt-fetch-msg').textContent = '';
+
+  if (idx >= 0) {
+    const t = db.ferramentas[idx];
+    document.getElementById('mt-title').textContent = '✎ Editar Registro';
+    document.getElementById('mt-idx').value = idx;
+    document.getElementById('mt-id').value = t.id || '';
+    document.getElementById('mt-url').value = t.url || '';
+    document.getElementById('mt-nome').value = t.nome || '';
+    document.getElementById('mt-tipoConteudo').value = t.tipoConteudo || 'Ferramenta';
+    document.getElementById('mt-desc').value = t.desc || '';
+    catSel.value = t.cat || (db.categorias[0] && db.categorias[0].nome) || '';
+    document.getElementById('mt-tipo').value = t.tipo || 'Grátis';
+    document.getElementById('mt-fonte').value = t.fonte || '';
+    document.getElementById('mt-ver').value = t.ver || '';
+    document.getElementById('mt-nota').value = String(t.nota || 5);
+    document.getElementById('mt-publicado').checked = t.publicado !== false;
+    document.getElementById('mt-destaque').checked = !!t.destaque || db.config.destaqueId === t.id;
+    draftMedias = JSON.parse(JSON.stringify(t.midias || [])).slice(0, 10);
+  } else {
+    document.getElementById('mt-title').textContent = '+ Novo Registro';
+    document.getElementById('mt-idx').value = -1;
+    document.getElementById('mt-id').value = '';
+    document.getElementById('mt-url').value = '';
+    document.getElementById('mt-nome').value = '';
+    document.getElementById('mt-tipoConteudo').value = 'Ferramenta';
+    document.getElementById('mt-desc').value = '';
+    document.getElementById('mt-tipo').value = 'Grátis';
+    document.getElementById('mt-fonte').value = '';
+    document.getElementById('mt-ver').value = '';
+    document.getElementById('mt-nota').value = '5';
+    document.getElementById('mt-publicado').checked = true;
+    document.getElementById('mt-destaque').checked = false;
+    draftMedias = [];
+  }
+  renderDraftMediaSlots();
+  document.getElementById('modal-tool').classList.add('open');
+}
+
+function saveToolFromModal() {
+  const idx = Number(document.getElementById('mt-idx').value);
+  const nome = document.getElementById('mt-nome').value.trim();
+  const url = safeUrl(document.getElementById('mt-url').value.trim());
+  if (!nome || !url) return alert('Preencha Nome e URL!');
+
+  const cleanMedias = [];
+  for (const m of draftMedias) {
+    const s = String(m.src || '').trim();
+    if (!s) continue;
+    if (/^data:/i.test(s)) return alert('Regra Zero-Base64: remova strings data: antes de salvar.');
+    cleanMedias.push({ src: safeUrl(s), tipo: m.tipo || '' });
+  }
+
+  const prev = idx >= 0 ? db.ferramentas[idx] : null;
+  const id = (prev && prev.id) ? prev.id : uniqueId(db.ferramentas, nome);
+  const isFocus = document.getElementById('mt-destaque').checked;
+
+  const rec = {
+    id,
+    publicado: document.getElementById('mt-publicado').checked,
+    tipoConteudo: document.getElementById('mt-tipoConteudo').value,
+    nome,
+    url,
+    midias: cleanMedias.slice(0, 10),
+    desc: document.getElementById('mt-desc').value.trim() || 'Registro catalogado no BRUTE_MAN // ARSENAL IA.',
+    cat: document.getElementById('mt-cat').value,
+    tipo: document.getElementById('mt-tipo').value,
+    fonte: document.getElementById('mt-fonte').value.trim(),
+    ver: document.getElementById('mt-ver').value.trim(),
+    nota: Number(document.getElementById('mt-nota').value) || 5,
+    destaque: isFocus,
+    acessos: prev ? (prev.acessos || 0) : 0,
+    likes: prev ? (prev.likes || 0) : 0,
+    dislikes: prev ? (prev.dislikes || 0) : 0,
+    data: prev && prev.data ? prev.data : new Date().toISOString()
+  };
+
+  if (isFocus) {
+    db.ferramentas.forEach((x) => x.destaque = false);
+    db.config.destaqueId = id;
+  } else if (db.config.destaqueId === id) {
+    db.config.destaqueId = '';
+  }
+
+  if (idx >= 0) db.ferramentas[idx] = rec;
+  else db.ferramentas.unshift(rec);
+
+  persist();
+  document.getElementById('modal-tool').classList.remove('open');
+  renderAll();
+  toast('Registro salvo!');
+}
+
+/* ================= EXPORTAÇÃO LIMPA ================= */
+function cleanForExport() {
+  const out = JSON.parse(JSON.stringify(db));
+  out.schemaVersion = '2.1';
+  if (out.config && /^blob:/i.test(out.config.bannerTopo || '')) out.config.bannerTopo = '';
+  out.ferramentas = (out.ferramentas || []).map((t) => ({
+    ...t,
+    midias: (t.midias || []).filter((m) => m && m.src && !/^blob:/i.test(m.src)).slice(0, 10)
+  }));
+  out.agentes = (out.agentes || []).map((a) => ({
+    ...a,
+    avatar: /^blob:/i.test(a.avatar || '') ? '' : (a.avatar || '')
+  }));
+  return out;
+}
+
+function downloadJson() {
+  const data = cleanForExport();
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'radar_catalogo.json';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  toast('radar_catalogo.json baixado!');
+}
+
+/* ================= EVENTOS ================= */
+function bindEvents() {
+  // PIN
+  document.getElementById('pin-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (document.getElementById('pin-input').value.trim() === '1234') {
+      try { sessionStorage.setItem(PIN_SESSION_KEY, '1'); } catch (err) {}
+      document.getElementById('pin-lock').hidden = true;
+    } else {
+      alert('PIN incorreto!');
+      document.getElementById('pin-input').value = '';
+    }
+  });
+
+  // Tabs
+  document.querySelectorAll('.tab-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+      const tab = btn.dataset.tab;
+      ['arsenal','identidade','menus','categorias','prompts','agentes','publicacao'].forEach((id) => {
+        document.getElementById('tab-' + id).hidden = (id !== tab);
+      });
+      if (tab === 'publicacao') renderAudit();
+    });
+  });
+
+  // Simular Público
+  document.getElementById('btn-sim-public').addEventListener('click', () => {
+    simPublic = !simPublic;
+    document.getElementById('sim-banner').hidden = !simPublic;
+    renderArsenal();
+  });
+  document.getElementById('btn-exit-sim').addEventListener('click', () => {
+    simPublic = false;
+    document.getElementById('sim-banner').hidden = true;
+    renderArsenal();
+  });
+
+  // Export & Import
+  document.getElementById('btn-export-json').addEventListener('click', downloadJson);
+  document.getElementById('btn-export-json-2').addEventListener('click', downloadJson);
+  document.getElementById('btn-import-json').addEventListener('click', () => document.getElementById('import-json-input').click());
+  document.getElementById('import-json-input').addEventListener('change', (e) => {
+    const f = e.target.files && e.target.files[0];
+    if (!f) return;
+    const r = new FileReader();
+    r.onload = (ev) => {
+      try {
+        const j = JSON.parse(ev.target.result);
+        if (j && j.ferramentas) {
+          db = {
+            ...DEFAULT_DATA,
+            ...j,
+            config: { ...DEFAULT_DATA.config, ...(j.config || {}) },
+            categorias: Array.isArray(j.categorias) && j.categorias.length ? j.categorias : JSON.parse(JSON.stringify(DEFAULT_DATA.categorias)),
+            prompts: Array.isArray(j.prompts) ? j.prompts : [],
+            agentes: Array.isArray(j.agentes) && j.agentes.length ? j.agentes : JSON.parse(JSON.stringify(DEFAULT_DATA.agentes))
+          };
+          persist();
+          renderAll();
+          toast('Catálogo JSON importado!');
+        } else {
+          alert('JSON sem chave "ferramentas".');
+        }
+      } catch (err) {
+        alert('Arquivo JSON inválido.');
+      }
+    };
+    r.readAsText(f, 'UTF-8');
+    e.target.value = '';
+  });
+
+  // Arsenal filters & actions
+  document.getElementById('tool-search').addEventListener('input', renderArsenal);
+  document.getElementById('tool-status-filter').addEventListener('change', renderArsenal);
+  document.getElementById('tool-cat-filter').addEventListener('change', renderArsenal);
+  document.getElementById('btn-new-tool').addEventListener('click', () => openToolModal(-1));
+
+  document.getElementById('arsenal-list').addEventListener('click', (e) => {
+    const btn = e.target.closest('button');
+    if (!btn) return;
+    if (btn.dataset.tToggle !== undefined) {
+      const i = Number(btn.dataset.tToggle);
+      db.ferramentas[i].publicado = db.ferramentas[i].publicado === false;
+      persist(); renderAll();
+    } else if (btn.dataset.tFocus !== undefined) {
+      const i = Number(btn.dataset.tFocus);
+      db.ferramentas.forEach((x) => x.destaque = false);
+      db.ferramentas[i].destaque = true;
+      db.config.destaqueId = db.ferramentas[i].id;
+      persist(); renderAll(); toast('Fixado como Dossiê em Foco!');
+    } else if (btn.dataset.tMove !== undefined) {
+      moveArr(db.ferramentas, Number(btn.dataset.tIdx), Number(btn.dataset.tMove));
+      persist(); renderArsenal();
+    } else if (btn.dataset.tDup !== undefined) {
+      const orig = db.ferramentas[Number(btn.dataset.tDup)];
+      const dup = JSON.parse(JSON.stringify(orig));
+      dup.id = uniqueId(db.ferramentas, orig.nome + '-copia');
+      dup.nome = orig.nome + ' (Cópia)';
+      dup.publicado = false;
+      dup.destaque = false;
+      db.ferramentas.splice(Number(btn.dataset.tDup) + 1, 0, dup);
+      persist(); renderAll(); toast('Duplicado como rascunho!');
+    } else if (btn.dataset.tEdit !== undefined) {
+      openToolModal(Number(btn.dataset.tEdit));
+    } else if (btn.dataset.tDel !== undefined) {
+      if (confirm('Excluir este registro?')) {
+        db.ferramentas.splice(Number(btn.dataset.tDel), 1);
+        persist(); renderAll();
+      }
+    }
+  });
+
+  // Modal tool & media slots
+  document.getElementById('mt-close').addEventListener('click', () => document.getElementById('modal-tool').classList.remove('open'));
+  document.getElementById('mt-cancel').addEventListener('click', () => document.getElementById('modal-tool').classList.remove('open'));
+  document.getElementById('mt-save').addEventListener('click', saveToolFromModal);
+  document.getElementById('mt-add-media').addEventListener('click', () => {
+    if (draftMedias.length >= 10) return;
+    draftMedias.push({ src: '', tipo: '' });
+    renderDraftMediaSlots();
+  });
+  document.getElementById('mt-media-slots').addEventListener('input', (e) => {
+    if (e.target.dataset.msSrc !== undefined) draftMedias[Number(e.target.dataset.msSrc)].src = e.target.value;
+    if (e.target.dataset.msTipo !== undefined) draftMedias[Number(e.target.dataset.msTipo)].tipo = e.target.value;
+  });
+  document.getElementById('mt-media-slots').addEventListener('change', (e) => {
+    if (e.target.dataset.msFile !== undefined) {
+      const i = Number(e.target.dataset.msFile);
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      draftMedias[i] = { src: URL.createObjectURL(file), tipo: file.type.startsWith('video/') ? 'video' : 'image' };
+      renderDraftMediaSlots();
+      toast('Mídia local carregada para teste em memória!');
+    }
+  });
+  document.getElementById('mt-media-slots').addEventListener('click', (e) => {
+    const btn = e.target.closest('button');
+    if (!btn) return;
+    if (btn.dataset.msMove !== undefined) {
+      moveArr(draftMedias, Number(btn.dataset.msIdx), Number(btn.dataset.msMove));
+      renderDraftMediaSlots();
+    } else if (btn.dataset.msDel !== undefined) {
+      draftMedias.splice(Number(btn.dataset.msDel), 1);
+      renderDraftMediaSlots();
+    }
+  });
+  document.getElementById('mt-fetch-btn').addEventListener('click', async () => {
+    const raw = safeUrl(document.getElementById('mt-url').value.trim());
+    const msg = document.getElementById('mt-fetch-msg');
+    if (!raw) return;
+    msg.textContent = 'Buscando metadados...';
+    try {
+      const r = await fetch(`https://api.microlink.io/?url=${encodeURIComponent(raw)}`);
+      const j = await r.json();
+      if (j.status === 'success' && j.data) {
+        if (!document.getElementById('mt-nome').value) document.getElementById('mt-nome').value = j.data.title || '';
+        if (!document.getElementById('mt-desc').value) document.getElementById('mt-desc').value = j.data.description || '';
+        if (!document.getElementById('mt-fonte').value && j.data.publisher) document.getElementById('mt-fonte').value = j.data.publisher;
+        if (!draftMedias.length && j.data.image && j.data.image.url) {
+          draftMedias.push({ src: j.data.image.url, tipo: 'image' });
+          renderDraftMediaSlots();
+        }
+        msg.textContent = '✓ Metadados capturados.';
+      } else msg.textContent = '⚠ Alvo protegido — preencha manualmente.';
+    } catch (err) { msg.textContent = '⚠ Sem resposta externa — preencha manualmente.'; }
+  });
+
+  // Identidade & Banner
+  ['cfg-eyebrow','cfg-titulo','cfg-subtitulo','cfg-bannerTopo','cfg-bannerOpacidade'].forEach((id) => {
+    document.getElementById(id).addEventListener('input', updateBannerPreview);
+  });
+  document.getElementById('cfg-banner-file').addEventListener('change', (e) => {
+    const f = e.target.files && e.target.files[0];
+    if (!f) return;
+    document.getElementById('cfg-bannerTopo').value = URL.createObjectURL(f);
+    updateBannerPreview();
+    toast('Banner local carregado para pré-visualização!');
+  });
+  document.getElementById('cfg-banner-clear').addEventListener('click', () => {
+    document.getElementById('cfg-bannerTopo').value = '';
+    updateBannerPreview();
+  });
+  document.getElementById('btn-save-ident').addEventListener('click', () => {
+    const bVal = document.getElementById('cfg-bannerTopo').value.trim();
+    if (/^data:/i.test(bVal)) return alert('Regra Zero-Base64: use URL externa ou Google Drive no banner.');
+    db.config.sigla = document.getElementById('cfg-sigla').value.trim() || 'HB';
+    db.config.marca = document.getElementById('cfg-marca').value.trim() || 'BRUTE_MAN';
+    db.config.marcaSub = document.getElementById('cfg-marcaSub').value.trim() || 'ARSENAL IA';
+    db.config.eyebrow = document.getElementById('cfg-eyebrow').value.trim();
+    db.config.titulo = document.getElementById('cfg-titulo').value.trim();
+    db.config.subtitulo = document.getElementById('cfg-subtitulo').value.trim();
+    db.config.buscaPlaceholder = document.getElementById('cfg-buscaPlaceholder').value.trim();
+    db.config.visaoPadrao = document.getElementById('cfg-visaoPadrao').value;
+    db.config.bannerTopo = bVal;
+    db.config.bannerOpacidade = Number(document.getElementById('cfg-bannerOpacidade').value) || 72;
+    db.config.destaqueVisivel = document.getElementById('cfg-destaqueVisivel').checked;
+    db.config.destaqueLabel = document.getElementById('cfg-destaqueLabel').value.trim();
+    db.config.destaqueId = document.getElementById('cfg-destaqueId').value;
+    db.config.destaqueBotao = document.getElementById('cfg-destaqueBotao').value.trim();
+    persist();
+    toast('Identidade e banner salvos!');
+  });
+
+  // Carrossel auto settings
+  document.getElementById('cfg-carrosselAuto').addEventListener('change', (e) => {
+    db.config.carrosselAuto = e.target.checked;
+    persist();
+    toast(e.target.checked ? 'Carrossel automático ligado!' : 'Carrossel automático desligado.');
+  });
+  document.getElementById('cfg-carrosselSegundos').addEventListener('change', (e) => {
+    db.config.carrosselSegundos = Math.max(2, Math.min(30, Number(e.target.value) || 5));
+    e.target.value = db.config.carrosselSegundos;
+    persist();
+    toast(`Tempo ajustado para ${db.config.carrosselSegundos}s.`);
+  });
+
+  // Menus & Atalhos
+  document.getElementById('menus-list').addEventListener('input', (e) => {
+    if (e.target.dataset.menuLabel !== undefined) {
+      db.config.menus[Number(e.target.dataset.menuLabel)].rotulo = e.target.value;
+      persist();
+    }
+  });
+  document.getElementById('menus-list').addEventListener('click', (e) => {
+    const btn = e.target.closest('button');
+    if (!btn) return;
+    if (btn.dataset.menuToggle !== undefined) {
+      const i = Number(btn.dataset.menuToggle);
+      db.config.menus[i].visivel = db.config.menus[i].visivel === false;
+      persist(); renderMenusAndShortcuts();
+    } else if (btn.dataset.menuMove !== undefined) {
+      moveArr(db.config.menus, Number(btn.dataset.menuIdx), Number(btn.dataset.menuMove));
+      persist(); renderMenusAndShortcuts();
+    }
+  });
+
+  document.getElementById('btn-new-shortcut').addEventListener('click', () => {
+    document.getElementById('ms-title').textContent = '+ Novo Atalho';
+    document.getElementById('ms-idx').value = -1;
+    document.getElementById('ms-icone').value = '⚡';
+    document.getElementById('ms-rotulo').value = '';
+    document.getElementById('ms-selo').value = '';
+    document.getElementById('ms-acao').value = 'cat';
+    document.getElementById('ms-alvo').value = '';
+    document.getElementById('ms-visivel').checked = true;
+    document.getElementById('modal-shortcut').classList.add('open');
+  });
+  document.getElementById('ms-save').addEventListener('click', () => {
+    const i = Number(document.getElementById('ms-idx').value);
+    const rotulo = document.getElementById('ms-rotulo').value.trim();
+    if (!rotulo) return alert('Informe o rótulo do atalho.');
+    const obj = {
+      id: i >= 0 ? db.config.atalhos[i].id : uniqueId(db.config.atalhos, 'at-' + rotulo),
+      icone: document.getElementById('ms-icone').value.trim() || '▸',
+      rotulo,
+      selo: document.getElementById('ms-selo').value.trim(),
+      acao: document.getElementById('ms-acao').value,
+      alvo: document.getElementById('ms-alvo').value.trim(),
+      visivel: document.getElementById('ms-visivel').checked
+    };
+    if (i >= 0) db.config.atalhos[i] = obj;
+    else db.config.atalhos.push(obj);
+    persist();
+    document.getElementById('modal-shortcut').classList.remove('open');
+    renderMenusAndShortcuts();
+    toast('Atalho salvo!');
+  });
+  document.getElementById('shortcuts-list').addEventListener('click', (e) => {
+    const btn = e.target.closest('button');
+    if (!btn) return;
+    if (btn.dataset.scToggle !== undefined) {
+      const i = Number(btn.dataset.scToggle);
+      db.config.atalhos[i].visivel = db.config.atalhos[i].visivel === false;
+      persist(); renderMenusAndShortcuts();
+    } else if (btn.dataset.scMove !== undefined) {
+      moveArr(db.config.atalhos, Number(btn.dataset.scIdx), Number(btn.dataset.scMove));
+      persist(); renderMenusAndShortcuts();
+    } else if (btn.dataset.scEdit !== undefined) {
+      const i = Number(btn.dataset.scEdit);
+      const a = db.config.atalhos[i];
+      document.getElementById('ms-title').textContent = '✎ Editar Atalho';
+      document.getElementById('ms-idx').value = i;
+      document.getElementById('ms-icone').value = a.icone || '';
+      document.getElementById('ms-rotulo').value = a.rotulo || '';
+      document.getElementById('ms-selo').value = a.selo || '';
+      document.getElementById('ms-acao').value = a.acao || 'cat';
+      document.getElementById('ms-alvo').value = a.alvo || '';
+      document.getElementById('ms-visivel').checked = a.visivel !== false;
+      document.getElementById('modal-shortcut').classList.add('open');
+    } else if (btn.dataset.scDel !== undefined) {
+      db.config.atalhos.splice(Number(btn.dataset.scDel), 1);
+      persist(); renderMenusAndShortcuts();
+    }
+  });
+
+  // Categorias
+  document.getElementById('btn-new-cat').addEventListener('click', () => {
+    const nome = prompt('Nome da nova categoria:');
+    if (!nome || !nome.trim()) return;
+    const icone = prompt('Ícone / Emoji (opcional):', '◈') || '◈';
+    db.categorias.push({ id: uniqueId(db.categorias, nome), nome: nome.trim(), icone: icone.trim(), visivel: true });
+    persist(); renderAll(); toast('Categoria criada!');
+  });
+  document.getElementById('cats-list').addEventListener('input', (e) => {
+    if (e.target.dataset.catIco !== undefined) { db.categorias[Number(e.target.dataset.catIco)].icone = e.target.value; persist(); }
+    if (e.target.dataset.catName !== undefined) { db.categorias[Number(e.target.dataset.catName)].nome = e.target.value; persist(); }
+  });
+  document.getElementById('cats-list').addEventListener('click', (e) => {
+    const btn = e.target.closest('button');
+    if (!btn) return;
+    if (btn.dataset.catToggle !== undefined) {
+      const i = Number(btn.dataset.catToggle);
+      db.categorias[i].visivel = db.categorias[i].visivel === false;
+      persist(); renderCategorias();
+    } else if (btn.dataset.catMove !== undefined) {
+      moveArr(db.categorias, Number(btn.dataset.catIdx), Number(btn.dataset.catMove));
+      persist(); renderCategorias();
+    } else if (btn.dataset.catDel !== undefined) {
+      if (confirm('Excluir esta categoria da faixa de filtros?')) {
+        db.categorias.splice(Number(btn.dataset.catDel), 1);
+        persist(); renderAll();
+      }
+    }
+  });
+
+  // Prompts
+  document.getElementById('btn-new-prompt').addEventListener('click', () => {
+    document.getElementById('mp-title').textContent = '+ Novo Prompt';
+    document.getElementById('mp-idx').value = -1;
+    document.getElementById('mp-titulo').value = '';
+    document.getElementById('mp-cat').value = '';
+    document.getElementById('mp-texto').value = '';
+    document.getElementById('mp-pub').checked = true;
+    document.getElementById('modal-prompt').classList.add('open');
+  });
+  document.getElementById('mp-save').addEventListener('click', () => {
+    const i = Number(document.getElementById('mp-idx').value);
+    const titulo = document.getElementById('mp-titulo').value.trim();
+    const texto = document.getElementById('mp-texto').value.trim();
+    if (!titulo || !texto) return alert('Preencha Título e Texto!');
+    const rec = {
+      id: i >= 0 ? db.prompts[i].id : uniqueId(db.prompts, titulo),
+      publicado: document.getElementById('mp-pub').checked,
+      titulo,
+      cat: document.getElementById('mp-cat').value.trim() || 'Geral',
+      texto
+    };
+    if (i >= 0) db.prompts[i] = rec; else db.prompts.unshift(rec);
+    persist(); document.getElementById('modal-prompt').classList.remove('open'); renderPrompts(); toast('Prompt salvo!');
+  });
+  document.getElementById('prompts-list').addEventListener('click', (e) => {
+    const btn = e.target.closest('button'); if (!btn) return;
+    if (btn.dataset.pToggle !== undefined) { const i = Number(btn.dataset.pToggle); db.prompts[i].publicado = db.prompts[i].publicado === false; persist(); renderPrompts(); }
+    else if (btn.dataset.pMove !== undefined) { moveArr(db.prompts, Number(btn.dataset.pIdx), Number(btn.dataset.pMove)); persist(); renderPrompts(); }
+    else if (btn.dataset.pDup !== undefined) {
+      const i = Number(btn.dataset.pDup); const dup = JSON.parse(JSON.stringify(db.prompts[i]));
+      dup.id = uniqueId(db.prompts, dup.titulo + '-copia'); dup.titulo += ' (Cópia)'; dup.publicado = false;
+      db.prompts.splice(i + 1, 0, dup); persist(); renderPrompts();
+    } else if (btn.dataset.pEdit !== undefined) {
+      const i = Number(btn.dataset.pEdit); const p = db.prompts[i];
+      document.getElementById('mp-title').textContent = '✎ Editar Prompt';
+      document.getElementById('mp-idx').value = i;
+      document.getElementById('mp-titulo').value = p.titulo || '';
+      document.getElementById('mp-cat').value = p.cat || '';
+      document.getElementById('mp-texto').value = p.texto || '';
+      document.getElementById('mp-pub').checked = p.publicado !== false;
+      document.getElementById('modal-prompt').classList.add('open');
+    } else if (btn.dataset.pDel !== undefined && confirm('Excluir prompt?')) {
+      db.prompts.splice(Number(btn.dataset.pDel), 1); persist(); renderPrompts();
+    }
+  });
+
+  // Agentes
+  document.getElementById('btn-new-agent').addEventListener('click', () => {
+    document.getElementById('ma-title').textContent = '+ Novo Agente';
+    document.getElementById('ma-idx').value = -1;
+    document.getElementById('ma-nome').value = '';
+    document.getElementById('ma-codinome').value = '';
+    document.getElementById('ma-selo').value = '';
+    document.getElementById('ma-cor').value = '#ff6a00';
+    document.getElementById('ma-avatar').value = '';
+    document.getElementById('ma-bio').value = '';
+    document.getElementById('ma-pub').checked = true;
+    document.getElementById('modal-agent').classList.add('open');
+  });
+  document.getElementById('ma-avatar-file').addEventListener('change', (e) => {
+    const f = e.target.files && e.target.files[0]; if (!f) return;
+    document.getElementById('ma-avatar').value = URL.createObjectURL(f);
+    toast('Avatar local carregado para teste!');
+  });
+  document.getElementById('ma-save').addEventListener('click', () => {
+    const i = Number(document.getElementById('ma-idx').value);
+    const nome = document.getElementById('ma-nome').value.trim();
+    if (!nome) return alert('Informe o nome do agente.');
+    const av = document.getElementById('ma-avatar').value.trim();
+    if (/^data:/i.test(av)) return alert('Regra Zero-Base64: use link externo ou Google Drive.');
+    const rec = {
+      id: i >= 0 ? db.agentes[i].id : uniqueId(db.agentes, 'agente-' + nome),
+      publicado: document.getElementById('ma-pub').checked,
+      nome,
+      codinome: document.getElementById('ma-codinome').value.trim(),
+      selo: document.getElementById('ma-selo').value.trim(),
+      cor: document.getElementById('ma-cor').value || '#ff6a00',
+      avatar: av,
+      bio: document.getElementById('ma-bio').value.trim()
+    };
+    if (i >= 0) db.agentes[i] = rec; else db.agentes.push(rec);
+    persist(); document.getElementById('modal-agent').classList.remove('open'); renderAgentes(); toast('Agente salvo!');
+  });
+  document.getElementById('agents-list').addEventListener('click', (e) => {
+    const btn = e.target.closest('button'); if (!btn) return;
+    if (btn.dataset.aToggle !== undefined) { const i = Number(btn.dataset.aToggle); db.agentes[i].publicado = db.agentes[i].publicado === false; persist(); renderAgentes(); }
+    else if (btn.dataset.aMove !== undefined) { moveArr(db.agentes, Number(btn.dataset.aIdx), Number(btn.dataset.aMove)); persist(); renderAgentes(); }
+    else if (btn.dataset.aEdit !== undefined) {
+      const i = Number(btn.dataset.aEdit); const a = db.agentes[i];
+      document.getElementById('ma-title').textContent = '✎ Editar Agente';
+      document.getElementById('ma-idx').value = i;
+      document.getElementById('ma-nome').value = a.nome || '';
+      document.getElementById('ma-codinome').value = a.codinome || '';
+      document.getElementById('ma-selo').value = a.selo || '';
+      document.getElementById('ma-cor').value = a.cor || '#ff6a00';
+      document.getElementById('ma-avatar').value = a.avatar || '';
+      document.getElementById('ma-bio').value = a.bio || '';
+      document.getElementById('ma-pub').checked = a.publicado !== false;
+      document.getElementById('modal-agent').classList.add('open');
+    } else if (btn.dataset.aDel !== undefined && confirm('Excluir agente?')) {
+      db.agentes.splice(Number(btn.dataset.aDel), 1); persist(); renderAgentes();
+    }
+  });
+
+  // Load published JSON & Reset
+  document.getElementById('btn-load-published').addEventListener('click', async () => {
+    if (window.location.protocol === 'file:') return alert('Use "Importar JSON" quando abrir localmente via file://.');
+    try {
+      const r = await fetch('./radar_catalogo.json?v=' + Date.now(), { cache: 'no-store' });
+      if (!r.ok) return alert('radar_catalogo.json não encontrado nesta pasta.');
+      const j = await r.json();
+      db = { ...DEFAULT_DATA, ...j, config: { ...DEFAULT_DATA.config, ...(j.config || {}) } };
+      persist(); renderAll(); toast('Base publicada carregada!');
+    } catch (e) { alert('Falha ao carregar radar_catalogo.json.'); }
+  });
+  document.getElementById('btn-reset-default').addEventListener('click', () => {
+    if (!confirm('Restaurar o rascunho para os dados padrão embutidos?')) return;
+    db = JSON.parse(JSON.stringify(DEFAULT_DATA));
+    persist(); renderAll(); toast('Padrão restaurado.');
+  });
+
+  // Generic close buttons
+  document.querySelectorAll('[data-close]').forEach((b) => {
+    b.addEventListener('click', () => document.getElementById(b.dataset.close).classList.remove('open'));
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      document.querySelectorAll('.modal-bg.open').forEach((m) => m.classList.remove('open'));
+    }
+  });
+}
+
+function init() {
+  try {
+    if (sessionStorage.getItem(PIN_SESSION_KEY) === '1') {
+      document.getElementById('pin-lock').hidden = true;
+    }
+  } catch (e) {}
+
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem(DRAFT_KEY)); } catch (e) {}
+  db = (saved && Array.isArray(saved.ferramentas)) ? {
+    ...DEFAULT_DATA,
+    ...saved,
+    config: { ...DEFAULT_DATA.config, ...(saved.config || {}) },
+    categorias: Array.isArray(saved.categorias) && saved.categorias.length ? saved.categorias : JSON.parse(JSON.stringify(DEFAULT_DATA.categorias)),
+    prompts: Array.isArray(saved.prompts) ? saved.prompts : JSON.parse(JSON.stringify(DEFAULT_DATA.prompts)),
+    agentes: Array.isArray(saved.agentes) && saved.agentes.length ? saved.agentes : JSON.parse(JSON.stringify(DEFAULT_DATA.agentes))
+  } : JSON.parse(JSON.stringify(DEFAULT_DATA));
+
+  bindEvents();
+  renderAll();
+}
+
+init();
+</script>
+</body>
+</html>
