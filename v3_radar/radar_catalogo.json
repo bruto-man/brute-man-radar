@@ -162,16 +162,21 @@
     },
     {
       "id": "brute-man-smartbox-tv-rascunho",
-      "publicado": false,
-      "tipoConteudo": "Projeto",
-      "nome": "BRUTE_MAN // SMARTBOX TV (Rascunho Duplicado)",
-      "url": "https://bruto-man.github.io/brute_man_tv",
-      "midias": [],
-      "desc": "Entrada duplicada preservada como rascunho — oculta automaticamente na versão pública.",
-      "cat": "Código & Dev",
-      "tipo": "Freemium",
+      "publicado": true,
+      "tipoConteudo": "Ferramenta",
+      "nome": "PROTÓTIPO 01 DA BRUTE_MAN tv",
+      "url": "https://bruto-man.github.io/B-M_prototypes/hologram/index.html",
+      "midias": [
+        {
+          "src": "https://drive.google.com/open?id=1eskg8qD9wove6etQDFCeJbQT7ee64GEh&usp=drive_fs",
+          "tipo": "image"
+        }
+      ],
+      "desc": "BRUTE_MAN HOLOGRAPHIC STATION",
+      "cat": "Meus Projetos",
+      "tipo": "Open Source",
       "fonte": "github.io",
-      "ver": "",
+      "ver": "V_1.0",
       "nota": 5,
       "destaque": false,
       "acessos": 2,
